@@ -6,7 +6,7 @@ WORKDIR /usr/src/hexo-blog
 # 复制当前文件夹下面的所有文件到hexo-blog中
 COPY . .
 # 安装 hexo-cli
-RUN npm --registry=https://registry.npm.taobao.org install hexo-cli -g && npm install
+RUN npm --registry=https://registry.npmmirror.com install hexo-cli -g && npm install
 # 生成静态文件
 RUN hexo clean && hexo g
 
