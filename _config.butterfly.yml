@@ -1,0 +1,260 @@
+# ==================================================
+# Butterfly 5.7.3 站点自定义配置
+# 说明：这里只写与主题默认值（themes/butterfly/_config.yml）不同的项，
+#      其余设置全部沿用主题默认值。这样以后升级主题只需替换主题目录。
+#      本文件由旧版 3.7.1 的 themes/butterfly/_config.yml 迁移而来。
+# ==================================================
+
+# ---------- 导航 ----------
+menu:
+  首页: / || fas fa-home
+  时间轴: /archives/ || fas fa-archive
+  标签: /tags/ || fas fa-tags
+  分类: /categories/ || fas fa-folder-open
+  留言板: /about/ || fas fa-heart
+
+# ---------- 代码块 ----------
+# 旧版 highlight_theme: mac 在 v5 拆成了「配色 + macStyle 窗口按钮」两项
+code_blocks:
+  theme: light
+  macStyle: true
+  height_limit: false
+  word_wrap: false
+  copy: true
+  language: true
+  shrink: false
+
+# ---------- 社交图标 ----------
+social:
+  fab fa-qq: tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=569760498&website=www.oicqzone.com
+  fab fa-weixin: https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg || 微信
+  fas fa-rss: https://maya1900.github.io/atom.xml || rss
+
+# ---------- 图片 ----------
+favicon: /img/favicon.png
+
+avatar:
+  img: /img/avatar.jpg
+  effect: false
+
+# 主页没有设置 banner 图（旧版 index_img: false）
+index_img:
+
+# ---------- 首页文章信息 ----------
+post_meta:
+  page:
+    date_type: created
+    date_format: date
+    categories: true
+    tags: false
+    label: true
+  post:
+    position: left
+    date_type: both
+    date_format: date
+    categories: true
+    tags: true
+    label: true
+
+index_post_content:
+  method: 3
+  length: 500
+
+# ---------- 字数统计 ----------
+wordcount:
+  enable: true
+  post_wordcount: true
+  min2read: true
+  total_wordcount: true
+
+# ---------- 目录 ----------
+toc:
+  post: true
+  page: false
+  number: true
+  expand: false
+  style_simple: false
+  scroll_percent: true
+
+# ---------- 文章版权 ----------
+post_copyright:
+  enable: true
+  decode: false
+  license: CC BY-NC-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+# ---------- 赞赏 ----------
+reward:
+  enable: true
+  QR_code:
+    - img: /img/wechatpay.png
+      link:
+      text: wechat
+    - img: /img/alipay.jpg
+      link:
+      text: alipay
+
+# ---------- 相关推荐 ----------
+related_post:
+  enable: true
+  limit: 6
+  date_type: created
+
+# ---------- 上下篇 ----------
+post_pagination: 1
+
+# ---------- 页脚 ----------
+footer:
+  owner:
+    enable: true
+    since: 2021
+  copyright:
+    enable: true
+    version: true
+  custom_text: '<svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a>'
+
+# ---------- 侧边栏 ----------
+aside:
+  enable: true
+  hide: false
+  button: true
+  mobile: true
+  position: left
+  card_author:
+    enable: true
+    description:
+    button:
+      enable: true
+      icon: fab fa-github
+      text: Follow Me
+      link: https://github.com/maya1900
+  card_announcement:
+    enable: true
+    content: 前端学习分享，欢迎喜欢。
+  card_recent_post:
+    enable: false
+  card_categories:
+    enable: true
+    limit: 8
+    expand: none
+  card_tags:
+    enable: true
+    limit: 40
+    color: true
+  card_archives:
+    enable: false
+  card_webinfo:
+    enable: true
+    post_count: true
+    last_push_date: true
+    # 旧版 runtimeshow.publish_date，移动到这里
+    runtime_date: 4/24/2021 00:00:00
+
+# ---------- 访问量 ----------
+busuanzi:
+  site_uv: false
+  site_pv: false
+  page_pv: false
+
+# ---------- 复制版权提示 ----------
+copy:
+  enable: true
+  copyright:
+    enable: false
+    limit_count: 50
+
+# ---------- 搜索 ----------
+search:
+  use: local_search
+  local_search:
+    preload: false
+    top_n_per_article: 1
+    unescape: false
+
+# ---------- 分享 ----------
+share:
+  use: sharejs
+  sharejs:
+    # 旧版的 twitter 在 share.js 新版里改名为 x
+    sites: facebook,x,wechat,weibo,qq
+
+# ---------- 评论 ----------
+comments:
+  use: Valine
+  text: true
+  lazyload: false
+  count: false
+  card_post_count: false
+
+valine:
+  appId: TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz
+  appKey: tnQ0O7BXtN5FrX5rj1fsJhnL
+  avatar: monsterid
+  visitor: false
+  option:
+    lang: en
+    pageSize: 10
+    placeholder: ヾﾉ≧∀≦)o来啊，快活啊!
+    guest_info: nick,mail,link
+    recordIP: false
+    requiredFields: nick,mail
+    enableQQ: false
+
+# ---------- 显示模式 ----------
+display_mode: light
+
+darkmode:
+  enable: true
+  button: true
+  autoChangeMode: false
+
+readmode: true
+
+# ---------- 加载动画 ----------
+preloader:
+  enable: true
+  source: 1
+
+# ---------- 页面过渡 ----------
+enter_transitions: true
+
+# ---------- 网站背景（沿用旧版的渐变背景） ----------
+background: linear-gradient(
+  90deg,
+  rgba(247, 149, 51, 0.1) 0,
+  rgba(243, 112, 85, 0.1) 15%,
+  rgba(239, 78, 123, 0.1) 30%,
+  rgba(161, 102, 171, 0.1) 44%,
+  rgba(80, 115, 184, 0.1) 58%,
+  rgba(16, 152, 173, 0.1) 72%,
+  rgba(7, 179, 155, 0.1) 86%,
+  rgba(109, 186, 130, 0.1) 100%
+  )
+
+# ---------- 点击特效 ----------
+click_heart:
+  enable: true
+  mobile: false
+
+# ---------- 图片大图 ----------
+lightbox: fancybox
+
+# ---------- 提示框 ----------
+note:
+  style: flat
+  icons: true
+  border_radius: 3
+  light_bg_offset: 0
+
+# ---------- Open Graph ----------
+Open_Graph_meta:
+  enable: true
+
+# ---------- 注入 ----------
+inject:
+  head:
+    # 旧版注入的 static-butterfly 自定义样式是 v3 时期的选择器
+    # （#aside-content、#footer-wrap 等），直接用到 v5 会打乱新版布局，故停用。
+    # 如需恢复自定义外观，请按 v5 的 DOM 结构改写后再启用。
+    # - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/static-butterfly/dist/css/index.min.css">
+  bottom:

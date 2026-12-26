@@ -1,101 +1,260 @@
 <div align="right">
-  語言:
-  中文
-  <a title="English" href="/README.md">英文</a>
+  <a title="English" href="./README.md">English</a>
 </div>
+
+<div align="center">
+
+<img src="./source/img/butterfly-icon.png" width="150" height="150" alt="Butterfly Logo" />
 
 # hexo-theme-butterfly
 
+一個現代、美觀且功能豐富的 Hexo 主題
+
 ![master version](https://img.shields.io/github/package-json/v/jerryc127/hexo-theme-butterfly/master?color=%231ab1ad&label=master)
-![master version](https://img.shields.io/github/package-json/v/jerryc127/hexo-theme-butterfly/dev?label=dev)
-![https://img.shields.io/npm/v/hexo-theme-butterfly?color=%09%23bf00ff](https://img.shields.io/npm/v/hexo-theme-butterfly?color=%09%23bf00ff)
-![hexo version](https://img.shields.io/badge/hexo-5.0+-0e83c)
+![dev version](https://img.shields.io/github/package-json/v/jerryc127/hexo-theme-butterfly/dev?label=dev)
+![npm version](https://img.shields.io/npm/v/hexo-theme-butterfly?color=%23bf00ff)
+![hexo version](https://img.shields.io/badge/hexo-5.3.0+-0e83cd)
 ![license](https://img.shields.io/github/license/jerryc127/hexo-theme-butterfly?color=FF5531)
+![GitHub stars](https://img.shields.io/github/stars/jerryc127/hexo-theme-butterfly?style=social)
 
-預覽: 👍 [Butterfly](https://butterfly.js.org/)  ||  🤞 [MYW](https://immyw.com/)
+📢 **線上預覽**：[Butterfly 官方](https://butterfly.js.org/) | [CrazyWong 部落格](https://blog.crazywong.com/)
 
-文檔: 📖 [Butterfly Docs](https://butterfly.js.org/posts/21cfbf15/)
+📖 **完整文檔**：[中文文檔](https://butterfly.js.org/posts/21cfbf15/) | [English](https://butterfly.js.org/en/posts/butterfly-docs-en-get-started/)
 
-一款基於[hexo-theme-melody](https://github.com/Molunerfinn/hexo-theme-melody)修改的主題
+![Butterfly 主題預覽](https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/theme-butterfly-readme.png)
 
-## 安裝
+</div>
 
-### Git 安裝
+---
 
-> 本倉庫同時上傳到 [Gitee](https://gitee.com/iamjerryw/hexo-theme-butterfly)，如果你訪問 Github 緩慢，可從 Gitee 中下載。
+## 📑 目錄
 
-在博客根目錄裡安裝穩定版【推薦】
+- [環境要求](#requirements)
+- [快速開始](#quick-start)
+- [升級](#upgrade)
+- [主題特色](#theme-features)
+- [主題截圖](#screenshots)
+- [取得協助](#get-help)
+- [授權條款](#license)
 
-```powershell
-git clone -b master https://github.com/jerryc127/hexo-theme-butterfly.git themes/butterfly
+<a id="requirements"></a>
+
+## 📋 環境要求
+
+- **Hexo**：5.3.0 或以上
+- **Node.js**：18 或以上（`hexo-util` 4.x 的要求）
+- **Git**：僅 Git 安裝需要
+
+<a id="quick-start"></a>
+
+## 🚀 快速開始
+
+### 💾 安裝方式
+
+#### 方式一：Git 安裝（推薦）
+
+> 💡 **提示**：如果您在中國大陸連線 GitHub 較慢，可以使用 [Gitee 鏡像](https://gitee.com/immyw/hexo-theme-butterfly.git)。
+
+在 Hexo 部落格根目錄執行以下指令：
+
+```bash
+# 安裝穩定版本（推薦）
+git clone -b master --depth 1 https://github.com/jerryc127/hexo-theme-butterfly.git themes/butterfly
 ```
 
-如果想要安裝比較新的dev分支，可以
-
-```powershell
-git clone -b dev https://github.com/jerryc127/hexo-theme-butterfly.git themes/butterfly
+```bash
+# 安裝開發版本（搶先體驗新功能）
+git clone -b dev --depth 1 https://github.com/jerryc127/hexo-theme-butterfly.git themes/butterfly
 ```
 
-### npm 安裝
+> 📁 如果 `themes/butterfly` 已存在，請先刪除或重新命名，否則目標資料夾不是空的，`git clone` 會失敗。
 
-> 此方法只支持Hexo 5.0.0以上版本
+#### 方式二：npm 安裝
 
-在博客根目錄裡
-
-```powershell
-npm i hexo-theme-butterfly
+```bash
+npm install hexo-theme-butterfly
 ```
 
-## 應用主題
-修改hexo配置文件`_config.yml`，把主題改為`Butterfly`
+> ⚠️ **注意**：npm 安裝不會在 `themes/` 底下建立資料夾，主題會放在 `node_modules/` 中。
 
+### ⚙️ 啟用與設定
+
+1. **啟用主題**：修改 Hexo 根目錄的 `_config.yml`：
+
+   ```yaml
+   theme: butterfly
+   ```
+
+2. **複製主題設定**（建議，這樣升級時才不會覆蓋您的設定）：
+
+   ```bash
+   # Git 安裝
+   cp themes/butterfly/_config.yml _config.butterfly.yml
+
+   # npm 安裝
+   cp node_modules/hexo-theme-butterfly/_config.yml _config.butterfly.yml
+   ```
+
+   > 💡 Hexo 5+ 會自動讀取根目錄的 `_config.butterfly.yml`。Windows 請使用 `copy themes\butterfly\_config.yml _config.butterfly.yml`（Git 安裝）或 `copy node_modules\hexo-theme-butterfly\_config.yml _config.butterfly.yml`（npm 安裝）。
+   >
+   > ⚠️ 之後只需修改 `_config.butterfly.yml`。請勿刪除主題內的 `_config.yml`，也不要將自訂檔案或圖片放進主題的 `source/` 資料夾，升級時可能會被覆蓋。
+
+3. **安裝渲染器並在本機預覽**：
+
+   ```bash
+   npm install hexo-renderer-pug hexo-renderer-stylus --save
+   hexo clean && hexo s
+   ```
+
+<a id="upgrade"></a>
+
+## 🔄 升級
+
+**Git 安裝**
+
+```bash
+cd themes/butterfly
+git pull
 ```
-theme: butterfly
+
+**npm 安裝**
+
+```bash
+npm update hexo-theme-butterfly
 ```
 
->如果你沒有pug以及stylus的渲染器，請下載安裝： npm install hexo-renderer-pug hexo-renderer-stylus --save
+升級前請先備份設定。升級後請到 [Releases](https://github.com/jerryc127/hexo-theme-butterfly/releases) 查看 `_config` 的變更，並同步到 `_config.butterfly.yml`。
 
-## 特色
+<a id="theme-features"></a>
 
-- [x] 卡片化設計
-- [X] 支持二級目錄
-- [x] 雙欄設計
-- [x] 響應式主題
-- [x] 夜間模式
-- [x] Pjax
-- [x] 文章閲讀模式
-- [x] 簡體和繁體轉換
-- [X] 電腦和手機都可查看TOC目錄
-- [X] 內置多種代碼配色（darker/pale night/light/ocean/mac/mac light），可自定義代碼配色
-- [X] 代碼塊顯示代碼語言/關閉或展開代碼塊/代碼複製/代碼自動換行
-- [X] 可關閉文字複製/可開啟內容複製增加版權信息）
-- [X] 兩種搜索（Algolia搜索和本地搜索）
-- [x] Mathjax 和 Katex
-- [x] 內置404頁面
-- [x] 顯示字數統計
-- [x] 顯示相關文章
-- [x] 過期文章提醒
-- [x] 多種分享系統（AddThis/Sharejs/Addtoany）
-- [X] 多種評論系統（Disqus/Disqusjs/Livere/Gitalk/Valine/Waline/Utterances/Facebook Comments/Twikoo）
-- [x] 支持雙評論部署
-- [x] 多種在線聊天（Chatra/Tidio/Daovoice/Gitter/Crisp）
-- [x] 多種分析系統（百度分析/谷歌分析/騰訊分析/CNZZ分析）
-- [x] 谷歌廣告/手動廣告位置
-- [x] 各種站長驗證（Google/Bing/Baidu/360/Yandex）
-- [x] 修改網站配色
-- [x] 打字特效 activate_power_mode
-- [x] 多種背景特效（靜止彩帶/動態彩帶/Canvas Nest）
-- [x] 多種鼠標點擊特效（煙花/文字/愛心）
-- [x] 內置一種 Preloader 加載動畫
-- [x] 不蒜子訪問統計
-- [x] 兩種大圖模式（Medium Zoom/Fancybox）
-- [x] Mermaid 圖表顯示
-- [x] 照片牆
-- [x] 圖片懶加載
-- [x] Instantpage/Pangu/Snackbar彈窗/PWA......
+## ✨ 主題特色
 
-## 截圖
+> 💡 所有功能都能在 `_config.butterfly.yml` 中開啟、關閉與調整，詳見[主題設定文檔](https://butterfly.js.org/posts/4aa8abbe/)。
 
-![](https://cdn.jsdelivr.net/gh/jerryc127/CDN/img/theme-butterfly-readme-homepage-1.png)
+### 🎨 設計
+- ✅ **卡片化設計**：現代卡片式佈局
+- ✅ **圓角或直角**：可自訂圓角大小
+- ✅ **響應式設計**：自動適應各種螢幕尺寸
+- ✅ **雙欄佈局**：優化閱讀體驗
+- ✅ **深色模式**：夜間閱讀更護眼
 
-![](https://cdn.jsdelivr.net/gh/jerryc127/CDN/img/theme-butterfly-readme-homepage-2.png)
+### 📝 內容
+- ✅ **多層選單**：支援多層導覽
+- ✅ **閱讀模式**：專注閱讀
+- ✅ **目錄**：電腦與手機皆支援
+- ✅ **字數統計**：顯示字數與預估閱讀時間
+- ✅ **相關文章**：在文章底部推薦相關內容
+- ✅ **過期提醒**：文章可能過期時提醒讀者
+- ✅ **簡繁轉換**：在繁體與簡體中文之間切換
+- ✅ **標籤外掛**：提供多種實用外掛
+
+### 🔍 搜尋與導覽
+- ✅ **多種搜尋方式**：Algolia、本機搜尋或 DocSearch
+- ✅ **內建 404 頁面**：美觀的錯誤頁面
+- ✅ **PJAX**：流暢的頁面切換
+
+### 🎨 程式碼展示
+- ✅ **語法高亮**：內建多種主題（darker、pale night、light、ocean）
+- ✅ **程式碼區塊工具**：語言標示、摺疊、複製按鈕、自動換行
+- ✅ **數學公式**：支援 MathJax 與 KaTeX
+
+### 💬 社群互動
+- ✅ **多種留言系統**：Disqus、Gitalk、Valine、Waline、Twikoo、Giscus、Artalk 等
+- ✅ **雙留言系統**：可同時啟用兩套
+- ✅ **分享**：Share.js 與 AddToAny
+- ✅ **即時客服**：Chatra、Tidio 或 Crisp
+
+### 📊 分析與統計
+- ✅ **瀏覽統計**：不蒜子計數器
+- ✅ **網站分析**：Google Analytics、百度統計、Cloudflare Analytics、Microsoft Clarity 或 Umami
+- ✅ **搜尋引擎驗證**：Google 與百度
+- ✅ **廣告**：Google AdSense 與自訂廣告版位
+
+### 🎪 視覺效果
+- ✅ **打字特效**：activate_power_mode 動畫
+- ✅ **背景特效**：靜態、動態或飄動彩帶，以及 Canvas Nest
+- ✅ **滑鼠特效**：點擊時顯示煙花、愛心或文字
+- ✅ **載入動畫**：Preloader 或 pace.js 進度條
+- ✅ **圖片燈箱**：medium-zoom 或 Fancybox
+- ✅ **延遲載入**：圖片進入視窗時才載入
+
+### 🛠️ 進階功能
+- ✅ **PWA**：漸進式網頁應用
+- ✅ **複製保護**：停用複製或附加版權聲明
+- ✅ **主題自訂**：可更換網站配色
+- ✅ **圖表**：Mermaid 流程圖與 Chart.js 圖表
+- ✅ **樂譜**：支援 ABCJS 記譜
+- ✅ **文章系列**：將文章整理成系列
+- ✅ **instant.page**：預載頁面，加快導覽
+- ✅ **Snackbar**：優雅的提示通知
+
+## 🤝 貢獻者
+
+感謝每一位為 Butterfly 付出過的貢獻者！
+
+[![Contributors](https://contrib.rocks/image?repo=jerryc127/hexo-theme-butterfly)](https://github.com/jerryc127/hexo-theme-butterfly/graphs/contributors)
+
+<a id="screenshots"></a>
+
+## 📸 主題截圖
+
+<div align="center">
+  <table>
+    <tr>
+      <td><a href="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-1.jpg"><img src="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-1.jpg" alt="淺色首頁在桌面、平板與手機上的響應式效果" width="440" loading="lazy" /></a></td>
+      <td><a href="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-2.jpg"><img src="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-2.jpg" alt="淺色文章頁與全螢幕封面" width="440" loading="lazy" /></a></td>
+    </tr>
+    <tr>
+      <td><a href="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-3.jpg"><img src="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-3.jpg" alt="深色模式首頁在桌面、平板與手機上的響應式效果" width="440" loading="lazy" /></a></td>
+      <td><a href="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-4.jpg"><img src="https://cdn.jsdelivr.net/gh/jerryc127/CDN@m2/img/butterfly-readme-screenshots-4.jpg" alt="深色模式文章頁與全螢幕封面" width="440" loading="lazy" /></a></td>
+    </tr>
+  </table>
+</div>
+
+## ⭐ Star 趨勢
+
+[![Star History Chart](https://api.star-history.com/svg?repos=jerryc127/hexo-theme-butterfly&type=Date)](https://star-history.com/#jerryc127/hexo-theme-butterfly&Date)
+
+<a id="get-help"></a>
+
+## 🤝 一起打造更美好的主題
+
+我們相信，**開源之所以能成長，是因為每個人願意參與**。不論您是開發者、設計師還是使用者，都能讓 Butterfly 變得更好。
+
+### 💬 取得協助
+
+- 🐛 **發現問題？** 開一個 [Issue](https://github.com/jerryc127/hexo-theme-butterfly/issues)，我們一起解決。
+- 💡 **有好想法？** 到 [Discussions](https://github.com/jerryc127/hexo-theme-butterfly/discussions) 分享。
+- 📚 **剛開始使用？** 閱讀[官方文檔](https://butterfly.js.org/)。
+- ❓ **卡住了？** 查看[主題問答](https://butterfly.js.org/posts/98d20436/)，那裡整理了常見問題與排錯方法。
+- 📦 **想了解更新？** 查看 [Releases](https://github.com/jerryc127/hexo-theme-butterfly/releases)，裡面有版本說明與 `_config` 變更。
+- 💬 **想聊聊？** 加入 [Telegram 群組](https://t.me/bu2fly)。
+
+### 🎯 參與貢獻
+
+想讓 Butterfly 更好嗎？我們歡迎各種形式的貢獻：
+
+- **🔧 程式碼**：修復 Bug、新增功能、改善效能
+- **📝 文檔**：改進文檔、翻譯內容、撰寫教學
+- **🎨 設計**：UI/UX 改進、配色、圖示設計
+- **🧪 測試**：試用新功能、回報問題、分享使用心得
+- **💰 資金**：[贊助專案](https://buy.stripe.com/3cs6rP6YA91sbbG5kk)，支持專案長期發展
+
+<a id="license"></a>
+
+## 📄 授權條款
+
+本專案採用 [Apache 2.0 授權條款](LICENSE)。
+
+## 🙏 致敬與感謝
+
+本主題以 [hexo-theme-melody](https://github.com/Molunerfinn/hexo-theme-melody) 為基礎開發，感謝原作者提供靈感與基礎。
+
+感謝每一位為 Butterfly 付出的人，因為有你們，這個主題才能持續進步。
+
+---
+
+<div align="center">
+
+**✨ 如果這個主題對您有幫助，請給我們一顆 ⭐！**
+</div>

@@ -1,24 +1,37 @@
 .post-reward
   position: relative
-  margin-top: 4rem
+  margin-top: 80px
   width: 100%
   text-align: center
+  pointer-events: none
+
+  & > *
+    pointer-events: auto
 
   .reward-button
     display: inline-block
-    padding: .2rem 1.2rem
+    padding: 4px 24px
     background: var(--btn-bg)
     color: var(--btn-color)
     cursor: pointer
-    transition: all .4s
+    addBorderRadius()
+    @extend .btn-effects
+    @extend .btn-effects-large
+
+    i
+      margin-right: 5px
+      vertical-align: baseline
 
   &:hover
+    .reward-button
+      background: var(--btn-hover-color)
+
     & > .reward-main
       display: block
 
   .reward-main
     position: absolute
-    bottom: 40px
+    bottom: 50px
     left: 0
     z-index: 100
     display: none
@@ -28,9 +41,9 @@
     .reward-all
       display: inline-block
       margin: 0
-      padding: 1rem .5rem
-      border-radius: 4px
+      padding: 20px 10px
       background: var(--reward-pop)
+      addBorderRadius()
 
       &:before
         position: absolute
@@ -64,6 +77,5 @@
           height: 130px
 
         .post-qr-code-desc
-          padding-top: .4rem
           width: 130px
           color: $reward-pop-up-color

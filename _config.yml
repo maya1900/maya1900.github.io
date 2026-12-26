@@ -8,7 +8,7 @@ subtitle: 前端学习记录
 description: 仰望星空的人，不应该被嘲笑。
 keywords: 前端，vue，react, element-ui, javascript
 author: 马阳
-language: zh-Hans
+language: zh-CN
 timezone: Asia/Shanghai
 
 # URL
@@ -98,8 +98,6 @@ ignore:
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
 theme: butterfly
-plugins:
-  - hexo-generate-feed
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
