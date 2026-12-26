@@ -1,55 +1,51 @@
-# deploy.yml
-name: deploy blog to dockerhub
+name: build and deploy to github pages
+
 on:
   push:
     branches:
       - hexo
+  workflow_dispatch:
+
+# 允许把生成结果推回 master 分支（GitHub Pages 的发布源）
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # 切换分支
-      - name: Checkout # 将仓库内master分支的内容下载到工作目录
-        uses: actions/checkout@v4 # 脚本来自 https://github.com/actions/checkout
-      # 下载 git submodule
-      #       - uses: srt32/git-actions@v0.0.3
-      #         with:
-      #           args: git submodule update --init --recursive
-      # 使用 node:22（Hexo 8 要求 Node >= 20.19）
-      - name: use Node.js 22
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Hexo 8 要求 Node >= 20.19
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      # npm install
-      - name: npm install
+          cache: npm
+
+      - name: Install dependencies
         run: |
           npm config set registry https://registry.npmmirror.com
-          npm install -g hexo-cli
-          npm install
+          npm ci
         env:
           CI: true
-      # build
-      - name: hexo build
+
+      - name: Build
         run: |
-          hexo clean
-          hexo generate
+          npx hexo clean
+          npx hexo generate
         env:
           CI: true
-      # 发布
-      - name: docker build
-        run: |
-          echo  ${{secrets.DOCKER_PASSWORD}} | docker login -u ${{secrets.DOCKER_USERNAME}} --password-stdin
-          docker build -t maya1900/may-blog:latest .
-          docker push maya1900/may-blog:latest
 
-#       # Deploy
-#       - name: Deploy
-#         uses: easingthemes/ssh-deploy@v2.0.7
-#         env:
-#           SSH_PRIVATE_KEY: ${{ secrets.ACCESS_TOKEN }}
-#           ARGS: "-avz --delete"
-#           SOURCE: "public/"
-#           REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
-#           REMOTE_USER: ${{ secrets.REMOTE_USER }}
-#           TARGET: ${{ secrets.TARGET }}
-
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          publish_branch: master
+          # master 只作为发布产物分支，保持单次提交，避免仓库体积膨胀
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
+          commit_message: 'Site updated: ${{ github.event.head_commit.message }}'
