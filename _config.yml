@@ -29,6 +29,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - 'article/2026/重装win11的一些问题/index.html'
 
 # Writing
 new_post_name: :title.md # File name of new posts
