@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>js的深度遍历与广度遍历 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="基本概念深度优先遍历Depth First Search，从第一个指定的顶点开始向下寻找元素，直到全部路径都访问，原路回退再继续下一条路径。 深度遍历实现非递归时使用队列。  广度优先遍历Breadth First Search，从第一个顶点开始遍历，先访问相邻所有的元素，完毕后再接着访问下一层相邻的元素，一层一层的访问下去。 广度遍历实现时非递归使用栈的形式。  深度遍历遍历如下 dom 节点。"><meta property="og:type" content="article"><meta property="og:title" content="js的深度遍历与广度遍历"><meta property="og:url" content="https://maya1900.github.io/article/2022/two-search/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="基本概念深度优先遍历Depth First Search，从第一个指定的顶点开始向下寻找元素，直到全部路径都访问，原路回退再继续下一条路径。 深度遍历实现非递归时使用队列。  广度优先遍历Breadth First Search，从第一个顶点开始遍历，先访问相邻所有的元素，完毕后再接着访问下一层相邻的元素，一层一层的访问下去。 广度遍历实现时非递归使用栈的形式。  深度遍历遍历如下 dom 节点。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://gitlab.com/maya1900/pic/raw/main/img/29_20_37_14_202205292037603.jpg"><meta property="article:published_time" content="2022-05-28T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.724Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="js"><meta property="article:tag" content="算法"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://gitlab.com/maya1900/pic/raw/main/img/29_20_37_14_202205292037603.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "js的深度遍历与广度遍历",
+  "url": "https://maya1900.github.io/article/2022/two-search/",
+  "image": "https://gitlab.com/maya1900/pic/raw/main/img/29_20_37_14_202205292037603.jpg",
+  "datePublished": "2022-05-28T16:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.724Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2022/two-search/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"js的深度遍历与广度遍历",isHighlightShrink:!1,isToc:!0,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">js的深度遍历与广度遍历</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">js的深度遍历与广度遍历</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-05-28T16:00:00.000Z" title="发表于 2022-05-29 00:00:00">2022-05-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.724Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%AE%97%E6%B3%95/">算法</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">714</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>4 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><h2 id="基本概念"><a href="#基本概念" class="headerlink" title="基本概念"></a>基本概念</h2><h3 id="深度优先遍历"><a href="#深度优先遍历" class="headerlink" title="深度优先遍历"></a>深度优先遍历</h3><p>Depth First Search，从第一个指定的顶点开始向下寻找元素，直到全部路径都访问，原路回退再继续下一条路径。</p><p>深度遍历实现非递归时使用队列。</p><p><img src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_17_33_12_202205291733441.png"></p><h3 id="广度优先遍历"><a href="#广度优先遍历" class="headerlink" title="广度优先遍历"></a>广度优先遍历</h3><p>Breadth First Search，从第一个顶点开始遍历，先访问相邻所有的元素，完毕后再接着访问下一层相邻的元素，一层一层的访问下去。</p><p>广度遍历实现时非递归使用栈的形式。</p><p><img src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_17_37_22_202205291737041.png"></p><h2 id="深度遍历"><a href="#深度遍历" class="headerlink" title="深度遍历"></a>深度遍历</h2><p>遍历如下 dom 节点。</p><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;root&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">ul</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">li</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">a</span> <span class="attr">href</span>=<span class="string">&quot;&quot;</span>&gt;</span></span><br><span class="line">          <span class="tag">&lt;<span class="name">img</span> <span class="attr">src</span>=<span class="string">&quot;&quot;</span> <span class="attr">alt</span>=<span class="string">&quot;&quot;</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;/<span class="name">li</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">li</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">span</span>&gt;</span><span class="tag">&lt;/<span class="name">span</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;/<span class="name">li</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">li</span>&gt;</span><span class="tag">&lt;/<span class="name">li</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">ul</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">p</span>&gt;</span><span class="tag">&lt;/<span class="name">p</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">button</span>&gt;</span><span class="tag">&lt;/<span class="name">button</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br></pre></td></tr></table></figure><p>如图：</p><p><img src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_18_14_33_202205291814410.png"></p><p>递归：</p><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">depthFirstSearch</span>(<span class="params">node, nodes = []</span>) &#123;</span><br><span class="line">  <span class="keyword">if</span> (node) &#123;</span><br><span class="line">    nodes.<span class="title function_">push</span>(node);</span><br><span class="line">    <span class="keyword">let</span> children = node.<span class="property">children</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; children.<span class="property">length</span>; i++) &#123;</span><br><span class="line">      <span class="title function_">deepFirstSearch</span>(children[i], nodes)</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> nodes;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure><p>非递归：</p><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">deepFirstSearch</span>(<span class="params">node</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> nodes = [];</span><br><span class="line">  <span class="keyword">if</span> (node) &#123;</span><br><span class="line">    <span class="keyword">let</span> stack = []</span><br><span class="line">    stack.<span class="title function_">push</span>(node)</span><br><span class="line">    <span class="keyword">while</span> (stack.<span class="property">length</span>) &#123;</span><br><span class="line">      <span class="keyword">let</span> item = stack.<span class="title function_">pop</span>() <span class="comment">// 每次选最后一个元素弹出</span></span><br><span class="line">      nodes.<span class="title function_">push</span>(item)</span><br><span class="line">      <span class="keyword">let</span> children = item.<span class="property">children</span></span><br><span class="line">      <span class="keyword">for</span> (<span class="keyword">let</span> i = children.<span class="property">length</span> - <span class="number">1</span>; i &gt;= <span class="number">0</span>; i--) &#123;  <span class="comment">// 倒序循环，把前面的元素push到后面</span></span><br><span class="line">        stack.<span class="title function_">push</span>(children[i])</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> nodes</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure><p>结果：</p><p><img src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_17_55_55_202205291755292.png"></p><h3 id="leetcode104：二叉树最大深度"><a href="#leetcode104：二叉树最大深度" class="headerlink" title="leetcode104：二叉树最大深度"></a>leetcode104：二叉树最大深度</h3><p><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/maximum-depth-of-binary-tree/">104. 二叉树的最大深度 - 力扣（LeetCode）</a></p><ul><li>实现</li></ul><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> maxDepth = <span class="keyword">function</span>(<span class="params">root</span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (root) &#123;</span><br><span class="line">        <span class="keyword">const</span> l = <span class="title function_">maxDepth</span>(root.<span class="property">left</span>)</span><br><span class="line">        <span class="keyword">const</span> r = <span class="title function_">maxDepth</span>(root.<span class="property">right</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="title class_">Math</span>.<span class="title function_">max</span>(l, r) + <span class="number">1</span></span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="number">0</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure><h2 id="广度遍历"><a href="#广度遍历" class="headerlink" title="广度遍历"></a>广度遍历</h2><p>依旧遍历如上 dom 节点。</p><p>如图：</p><p><img src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_18_17_48_202205291817717.png"></p><p>递归：</p><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">breadthFirstSearch</span>(<span class="params">node, nodes = []</span>) &#123;</span><br><span class="line">   <span class="keyword">if</span> (node) &#123;</span><br><span class="line">     nodes.<span class="title function_">push</span>(node)</span><br><span class="line">     <span class="title function_">breadthFirstSearch</span>(node.<span class="property">nextElementSibling</span>, nodes)</span><br><span class="line">     <span class="title function_">breadthFirstSearch</span>(node.<span class="property">firstElementChild</span>, nodes)</span><br><span class="line">   &#125;</span><br><span class="line">   <span class="keyword">return</span> nodes</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure><p>非递归：</p><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">breadthFirstSearch</span>(<span class="params">node</span>) &#123;</span><br><span class="line">  <span class="keyword">let</span> nodes = []</span><br><span class="line">  <span class="keyword">if</span> (node) &#123;</span><br><span class="line">    <span class="keyword">let</span> queue = []</span><br><span class="line">    queue.<span class="title function_">unshift</span>(node)</span><br><span class="line">    <span class="keyword">while</span> (queue.<span class="property">length</span>) &#123;</span><br><span class="line">      <span class="keyword">let</span> item = queue.<span class="title function_">shift</span>() <span class="comment">// 取第一个元素</span></span><br><span class="line">      nodes.<span class="title function_">push</span>(item)</span><br><span class="line">      <span class="keyword">let</span> children = item.<span class="property">children</span></span><br><span class="line">      <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; children.<span class="property">length</span>; i++) &#123;</span><br><span class="line">        queue.<span class="title function_">push</span>(children[i])</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> nodes</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure><p>结果：</p><p><img src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_17_54_29_202205291754056.png"></p><h3 id="leetcode102：二叉树的层序遍历"><a href="#leetcode102：二叉树的层序遍历" class="headerlink" title="leetcode102：二叉树的层序遍历"></a>leetcode102：二叉树的层序遍历</h3><p><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/binary-tree-level-order-traversal/">102. 二叉树的层序遍历 - 力扣（LeetCode）</a></p><ul><li>实现</li></ul><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> levelOrder = <span class="keyword">function</span>(<span class="params">root</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> queue = []</span><br><span class="line">    <span class="keyword">const</span> res = []</span><br><span class="line">    <span class="keyword">if</span> (root == <span class="literal">null</span>) <span class="keyword">return</span> res</span><br><span class="line">    queue.<span class="title function_">unshift</span>(root)</span><br><span class="line">    <span class="keyword">while</span>(queue.<span class="property">length</span>) &#123;</span><br><span class="line">        res.<span class="title function_">push</span>([])</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>, len = queue.<span class="property">length</span>; i &lt; len; i++) &#123;</span><br><span class="line">            <span class="keyword">const</span> top = queue.<span class="title function_">shift</span>()</span><br><span class="line">            res[res.<span class="property">length</span> - <span class="number">1</span>].<span class="title function_">push</span>(top.<span class="property">val</span>)</span><br><span class="line">            <span class="keyword">if</span> (top.<span class="property">left</span>) &#123;</span><br><span class="line">                queue.<span class="title function_">push</span>(top.<span class="property">left</span>)</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">if</span> (top.<span class="property">right</span>) &#123;</span><br><span class="line">                queue.<span class="title function_">push</span>(top.<span class="property">right</span>)</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> res</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure><h2 id="总结："><a href="#总结：" class="headerlink" title="总结："></a>总结：</h2><p>可以看出深度遍历与广度遍历的非递归时的实现差别在于取元素的时候，广度遍历从头开始取元素（shift 方法），而把它的子节点全部 push 到后面，每次循环开始去取的是兄弟节点，保证在循环时可以按层进行遍历；</p><p>深度遍历则是从尾开始取元素（pop 方法），倒序循环把子节点放入栈中，那么意味着每次循环开始都会先取子节点，从而形成了一条路走到底，深层遍历的情况。</p><h2 id="参考："><a href="#参考：" class="headerlink" title="参考："></a>参考：</h2><p><a target="_blank" rel="noopener" href="https://segmentfault.com/a/1190000018706578###">JS 算法之深度优先遍历(DFS)和广度优先遍历(BFS)</a></p><p><a target="_blank" rel="noopener" href="https://juejin.cn/post/7060964412105949221">写给前端开发的广度优先搜索</a></p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2022/two-search/">https://maya1900.github.io/article/2022/two-search/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/js/">js</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95/">算法</a></div><div class="post-share"><div class="social-share" data-image="https://gitlab.com/maya1900/pic/raw/main/img/29_20_37_14_202205292037603.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2022/twoleetcode/" title="两道leetcode题学到的"><img class="cover" src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_20_33_52_202205292033319.jpg" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">两道leetcode题学到的</div></div><div class="info-2"><div class="info-item-1">面试时有被这两题难到，于是特地找到了题，学习方法。 leetcode43：字符串相乘43. 字符串相乘 - 力扣（LeetCode） 初次拿到有点无从下手，不准用 bigInt，直接相乘肯定是科学计数法。 看了一些题解，使用我们小学计算时的竖式计算，看如何用编程的方式呢？ 几个特点： 单个数字相乘最大只有 9x9&#x3D;81； 两个数相乘后的数字长度 ≤ 两个数字长度相加 个位数是乘积%10，十位是乘积&#x2F;10 把字符串拆分成数组，num1[i]** 和 **num2[j]** 的乘积对应的就是 **res[i+j]** 和 **res[i+j+1]** 这两个位置** 1234567891011121314151617var multiply = function(num1, num2) &#123; if (num1 === &#x27;0&#x27; || num2 === &#x27;0&#x27;) &#123; return &#x27;0&#x27; &#125; var l1 = num1.length, l2 = num2.leng...</div></div></div></a><a class="pagination-related" href="/article/2022/browertostack/" title="从浏览器到堆栈"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202205050819751.gif" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">从浏览器到堆栈</div></div><div class="info-2"><div class="info-item-1">浏览器的理解浏览器的功能是将用户选择的 web 资源呈现出来，需要从服务器请求资源，并将其显示到浏览器窗口中，资源的格式通常是 HTML，也包括 PDF、image 及其他格式。用户用 URI（Uniform Resource Identifier 统一资源标识符）来指定所请求资源的位置。 W3C 组织对 html 和 css 做了规范，规范中规定了浏览器解释 html 的方式，但是浏览器厂商纷纷做了扩展，并不严格遵循规范，因此出现了很多兼容性问题。 浏览器主要分为两部分：shell 和内核。shell 指浏览器的外壳，主要是提供用户界面操作；内核是浏览器的核心，是解析标记语言的程序或模块。 浏览器内核的理解内核组成：内核分为两部分： 渲染引擎：渲染浏览器窗口显示的内容，包括 html、xml 文档及图片，借助插件显示其他类型数据，如 pdf 等； js 引擎：用来解析和执行 javascript，实现网页的动态效果。 常见内核： Trident：IE 内核，长期不更新与 W3C 规范脱节，大量 Bug 问题未解决； Gecko：Firefox 内核，功能强大，但耗费资源； ...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/2022/twoleetcode/" title="两道leetcode题学到的"><img class="cover" src="https://gitlab.com/maya1900/pic/-/raw/main/img/29_20_33_52_202205292033319.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-05-29</div><div class="info-item-2">两道leetcode题学到的</div></div><div class="info-2"><div class="info-item-1">面试时有被这两题难到，于是特地找到了题，学习方法。 leetcode43：字符串相乘43. 字符串相乘 - 力扣（LeetCode） 初次拿到有点无从下手，不准用 bigInt，直接相乘肯定是科学计数法。 看了一些题解，使用我们小学计算时的竖式计算，看如何用编程的方式呢？ 几个特点： 单个数字相乘最大只有 9x9&#x3D;81； 两个数相乘后的数字长度 ≤ 两个数字长度相加 个位数是乘积%10，十位是乘积&#x2F;10 把字符串拆分成数组，num1[i]** 和 **num2[j]** 的乘积对应的就是 **res[i+j]** 和 **res[i+j+1]** 这两个位置** 1234567891011121314151617var multiply = function(num1, num2) &#123; if (num1 === &#x27;0&#x27; || num2 === &#x27;0&#x27;) &#123; return &#x27;0&#x27; &#125; var l1 = num1.length, l2 = num2.leng...</div></div></div></a><a class="pagination-related" href="/article/2023/basic/" title="基础知识巩固"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/dribbble%20(1).png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-07</div><div class="info-item-2">基础知识巩固</div></div><div class="info-2"><div class="info-item-1">Ajax、Fetch 和 Axios 的区别Ajax：Asynchronous Javascript and XML，js 的异步请求，使用 XMLHttpRequest 底层 api fetch：浏览器原生 es6 新标准，语法简洁，支持 Promise，对 400、500 都当成成功的请求 axios：是第三方库，支持 promise，ajax 的封装 防抖和节流的区别防抖：多次执行事件变为最后一次执行 123456789function debounce(fn, delay) &#123; let timer; return function () &#123; if (timer) clearTimeout(timer); timer = setTimeout(() =&gt; &#123; fn.apply(this, arguments); &#125;, delay); &#125;;&#125; 场景： 输入框查询 按钮提交 结果式，一次调用 节流：每隔一段时间调用一次函数 12345678910function throt...</div></div></div></a><a class="pagination-related" href="/article/2023/lowcodemd/" title="低代码架构流程图"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-03-06</div><div class="info-item-2">低代码架构流程图</div></div><div class="info-2"><div class="info-item-1"></div></div></div></a><a class="pagination-related" href="/article/2023/javascript/" title="javascript基础整理"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-09</div><div class="info-item-2">javascript基础整理</div></div><div class="info-2"><div class="info-item-1">数据类型 1. JavaScript有哪些数据类型，它们的区别？ 八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。 Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。 使用 BigInt 可以安全地存储和操作大整数 数据可以分为原始数据类型和引用数据类型 栈：原始数据类型 堆：引用数据类型 堆和栈的概念存在于数据结构和操作系统内存 在数据结构中，栈中数据的存取方式为先进后出，堆是一个优先队列 在操作系统中，内存被分为栈区和堆区，栈区内存由编译器自动分配释放，堆区内存一般由开发者分配释放。 2. 数据类型检测的方式有哪些 typeof instanceof constructor Object.prototype.toSt...</div></div></div></a><a class="pagination-related" href="/article/2022/function/" title="js函数式编程"><img class="cover" src="https://gitlab.com/maya1900/pic/raw/main/img/6_7_43_3_202206060743022.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-06-05</div><div class="info-item-2">js函数式编程</div></div><div class="info-2"><div class="info-item-1">函数式编程是什么？函数式编程是一种编程范式，利用函数把运算过程封装起来，通过组合各种函数来得到结果。 编程范式：某种语言典型的编程风格或编程方式。常见的有：命令式编程、声明式编程、面向对象编程、函数式编程等。 为什么用函数式编程 减少代码重复，提高开发速度 接近自然语言，易于理解 代码解耦，方便管理 互不干扰，易于“并发编程” 函数是“一等公民”“一等公民”指的是函数和其他数据类型一样，处于平等地位。可以赋值给其他变量，也可以作为参数，传入另一个函数，或者作为函数的返回值。 纯函数相同的输入，一定产生相同的输出，并且在执行过程中，不产生副作用。 副作用：在执行函数时，除了产生返回值以外，还产生了其他附加的影响，比如修改参数或其他外部存储等。 slice 返回数组中指定的部分，是纯函数； splice 返回了新数组，但对原数组产生了影响，是不纯的函数 柯里化只传递函数一部分参数来调用它，让它返回一个函数去处理剩余的参数。 12345678910111213// 未柯里化var add1 = function (x, y, z) &#123; return x + y...</div></div></div></a><a class="pagination-related" href="/article/202105/deconstruction/" title="复习ES6(二):变量的解构"><img class="cover" src="https://z3.ax1x.com/2021/05/30/2V0xqf.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-30</div><div class="info-item-2">复习ES6(二):变量的解构</div></div><div class="info-2"><div class="info-item-1">数组解构 对象解构 对象解构的机制 对象解构的嵌套 对象解构的继承 字符串的解构 函数参数的解构 解构的用途* 交换变量 函数多个返回值 函数参数的定义 提取 json 数据 函数参数默认值 遍历 map 结构 输入模块的指定方法 1let [a, b, c] = [1, 2, 3]; 只要某种数据结构具有 Iterator 接口，都可以采用数组形式的解构赋值。 ES6 内部使用严格相等运算符，判断一个位置是否有值。所以，只有当一个数组成员严格等于 undefined，默认值才会生效。 123let &#123; foo, bar &#125; = &#123; foo: &#x27;aaa&#x27;, bar: &#x27;bbb&#x27; &#125;;foo; // &quot;aaa&quot;bar; // &quot;bbb&quot; 对象的解构与数组有一个重要的不同。数组的元素是按次序排列的，变量的取值由它的位置决定；而对象的属性没有次序，变量必须与属性同名，才能取到正确的值。 123let &#123; foo: baz &#125; = &#1...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">1.</span> <span class="toc-text">基本概念</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86"><span class="toc-number">1.1.</span> <span class="toc-text">深度优先遍历</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86"><span class="toc-number">1.2.</span> <span class="toc-text">广度优先遍历</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%B1%E5%BA%A6%E9%81%8D%E5%8E%86"><span class="toc-number">2.</span> <span class="toc-text">深度遍历</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#leetcode104%EF%BC%9A%E4%BA%8C%E5%8F%89%E6%A0%91%E6%9C%80%E5%A4%A7%E6%B7%B1%E5%BA%A6"><span class="toc-number">2.1.</span> <span class="toc-text">leetcode104：二叉树最大深度</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%BF%E5%BA%A6%E9%81%8D%E5%8E%86"><span class="toc-number">3.</span> <span class="toc-text">广度遍历</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#leetcode102%EF%BC%9A%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86"><span class="toc-number">3.1.</span> <span class="toc-text">leetcode102：二叉树的层序遍历</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93%EF%BC%9A"><span class="toc-number">4.</span> <span class="toc-text">总结：</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%EF%BC%9A"><span class="toc-number">5.</span> <span class="toc-text">参考：</span></a></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

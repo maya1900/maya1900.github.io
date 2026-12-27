@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>vue+nodejs的第二种下载方式 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="其实这里也没啥，就是使用了表单的下载，哈哈～ 表单提交法1234import &#123;downloadFile&#125; from &quot;..&#x2F;until&#x2F;download&quot;;   downloadB () &#123;     downloadFile(&#x27;http:&#x2F;&#x2F;localhost:3000&#x2F;request&#x2F;download&#x27;, &#123;nam"><meta property="og:type" content="article"><meta property="og:title" content="vue+nodejs的第二种下载方式"><meta property="og:url" content="https://maya1900.github.io/article/202105/download2/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="其实这里也没啥，就是使用了表单的下载，哈哈～ 表单提交法1234import &#123;downloadFile&#125; from &quot;..&#x2F;until&#x2F;download&quot;;   downloadB () &#123;     downloadFile(&#x27;http:&#x2F;&#x2F;localhost:3000&#x2F;request&#x2F;download&#x27;, &#123;nam"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png"><meta property="article:published_time" content="2021-05-11T15:04:34.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.721Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="vue"><meta property="article:tag" content="下载"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "vue+nodejs的第二种下载方式",
+  "url": "https://maya1900.github.io/article/202105/download2/",
+  "image": "https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png",
+  "datePublished": "2021-05-11T15:04:34.000Z",
+  "dateModified": "2026-12-27T08:20:11.721Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/202105/download2/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"vue+nodejs的第二种下载方式",isHighlightShrink:!1,isToc:!0,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">vue+nodejs的第二种下载方式</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">vue+nodejs的第二种下载方式</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2021-05-11T15:04:34.000Z" title="发表于 2021-05-11 23:04:34">2021-05-11</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.721Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%BD%91%E7%BB%9C/">网络</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">305</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>2 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><p>其实这里也没啥，就是使用了表单的下载，哈哈～</p><h2 id="表单提交法"><a href="#表单提交法" class="headerlink" title="表单提交法"></a>表单提交法</h2><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123;downloadFile&#125; <span class="keyword">from</span> <span class="string">&quot;../until/download&quot;</span>;</span><br><span class="line">   <span class="title function_">downloadB</span> () &#123;</span><br><span class="line">     <span class="title function_">downloadFile</span>(<span class="string">&#x27;http://localhost:3000/request/download&#x27;</span>, &#123;<span class="attr">name</span>: <span class="variable language_">this</span>.<span class="property">name</span>&#125;)</span><br><span class="line">   &#125;</span><br></pre></td></tr></table></figure><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// download.js</span></span><br><span class="line"><span class="keyword">import</span> $ <span class="keyword">from</span> <span class="string">&#x27;jquery&#x27;</span></span><br><span class="line"><span class="keyword">const</span> <span class="title function_">downloadFile</span> = (<span class="params">$url, $obj</span>) =&gt; &#123;</span><br><span class="line">    <span class="keyword">const</span> param = &#123;</span><br><span class="line">        <span class="attr">url</span>: $url,</span><br><span class="line">        <span class="attr">obj</span>: $obj</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (!param.<span class="property">url</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">const</span> generatorInput = <span class="keyword">function</span> (<span class="params">obj</span>) &#123;</span><br><span class="line">        <span class="keyword">let</span> result = <span class="string">&#x27;&#x27;</span></span><br><span class="line">        <span class="keyword">const</span> keyArr = <span class="title class_">Object</span>.<span class="title function_">keys</span>(obj)</span><br><span class="line">        keyArr.<span class="title function_">forEach</span>(<span class="keyword">function</span> (<span class="params">key</span>) &#123;</span><br><span class="line">            result += <span class="string">&quot;&lt;input type=&#x27;hidden&#x27; name = &#x27;&quot;</span> + key + <span class="string">&quot;&#x27; value=&#x27;&quot;</span> + obj[key] + <span class="string">&quot;&#x27;&gt;&quot;</span></span><br><span class="line">        &#125;)</span><br><span class="line">        <span class="keyword">return</span> result</span><br><span class="line">    &#125;</span><br><span class="line">    $(<span class="string">`&lt;form action=&quot;<span class="subst">$&#123;param.url&#125;</span>&quot; method=&quot;get&quot;&gt;<span class="subst">$&#123;generatorInput(param.obj)&#125;</span>&lt;/form&gt;`</span>).<span class="title function_">appendTo</span>(<span class="string">&#x27;body&#x27;</span>).<span class="title function_">submit</span>().<span class="title function_">remove</span>()</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> &#123; downloadFile &#125;</span><br></pre></td></tr></table></figure><h2 id="axios方法"><a href="#axios方法" class="headerlink" title="axios方法"></a>axios方法</h2><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"> axios.<span class="title function_">get</span>(<span class="string">&quot;http://localhost:3000/request/download&quot;</span>, &#123;</span><br><span class="line"><span class="attr">params</span>: &#123;</span><br><span class="line">  <span class="attr">name</span>: <span class="variable language_">this</span>.<span class="property">name</span></span><br><span class="line">&#125;,</span><br><span class="line"><span class="attr">responseType</span>: <span class="string">&quot;blob&quot;</span>, <span class="comment">// 服务器返回的数据类型</span></span><br><span class="line"> &#125;)</span><br><span class="line">.<span class="title function_">then</span>(<span class="function">(<span class="params">res</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">debugger</span>;</span><br><span class="line">  <span class="keyword">const</span> content = res.<span class="property">data</span>; <span class="comment">// 使用res.data接收数据</span></span><br><span class="line">  <span class="keyword">const</span> blob = <span class="keyword">new</span> <span class="title class_">Blob</span>([content]); <span class="comment">//  构造一个blob对象处理数据</span></span><br><span class="line">  <span class="keyword">const</span> fileName = <span class="string">&quot;12.txt&quot;</span>; <span class="comment">// 保存的文件名</span></span><br><span class="line">  <span class="keyword">if</span> (<span class="string">&quot;download&quot;</span> <span class="keyword">in</span> <span class="variable language_">document</span>.<span class="title function_">createElement</span>(<span class="string">&quot;a&quot;</span>)) &#123;</span><br><span class="line">	<span class="comment">// 兼容浏览器</span></span><br><span class="line">	<span class="keyword">const</span> link = <span class="variable language_">document</span>.<span class="title function_">createElement</span>(<span class="string">&quot;a&quot;</span>);</span><br><span class="line">	<span class="keyword">const</span> href = <span class="variable language_">window</span>.<span class="property">URL</span>.<span class="title function_">createObjectURL</span>(blob);</span><br><span class="line">	link.<span class="property">href</span> = href;</span><br><span class="line">	link.<span class="property">download</span> = fileName;</span><br><span class="line">	<span class="variable language_">document</span>.<span class="property">body</span>.<span class="title function_">appendChild</span>(link);</span><br><span class="line">	link.<span class="title function_">click</span>(); <span class="comment">// 点击下载</span></span><br><span class="line">	<span class="variable language_">document</span>.<span class="property">body</span>.<span class="title function_">removeChild</span>(link); <span class="comment">// 移除a标签</span></span><br><span class="line">	<span class="variable language_">window</span>.<span class="property">URL</span>.<span class="title function_">revokeObjectURL</span>(href); <span class="comment">// 释放url</span></span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">	navigator.<span class="title function_">msSaveBlob</span>(blob, fileName);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure><h2 id="node后端"><a href="#node后端" class="headerlink" title="node后端"></a>node后端</h2><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> express = <span class="built_in">require</span>(<span class="string">&#x27;express&#x27;</span>)</span><br><span class="line"><span class="keyword">const</span> router = express.<span class="title class_">Router</span>()</span><br><span class="line"><span class="keyword">const</span> fs = <span class="built_in">require</span>(<span class="string">&#x27;fs&#x27;</span>)</span><br><span class="line"></span><br><span class="line">router.<span class="title function_">get</span>(<span class="string">&#x27;/download&#x27;</span>, <span class="function">(<span class="params">req, res</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">let</span> name = req.<span class="property">query</span>.<span class="property">name</span>  <span class="comment">//获取下载名称</span></span><br><span class="line">  <span class="keyword">let</span> path = <span class="string">&#x27;./upload/&#x27;</span> + name <span class="comment">// 服务器上的文件路径</span></span><br><span class="line">  res.<span class="title function_">set</span>(&#123;  <span class="comment">// 设置下载请求头</span></span><br><span class="line">    <span class="string">&#x27;Content-Type&#x27;</span>: <span class="string">&#x27;application/octet-stream&#x27;</span>,  <span class="comment">// 二进制文件</span></span><br><span class="line">    <span class="string">&#x27;Content-Disposition&#x27;</span>: <span class="string">&#x27;attachment; filename=&#x27;</span> + name  <span class="comment">// 需要下载</span></span><br><span class="line">  &#125;)</span><br><span class="line">  fs.<span class="title function_">createReadStream</span>(path).<span class="title function_">pipe</span>(res)  <span class="comment">// 创建文件流管道</span></span><br><span class="line">&#125;)</span><br><span class="line"></span><br><span class="line"><span class="variable language_">module</span>.<span class="property">exports</span> = router</span><br></pre></td></tr></table></figure></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/202105/download2/">https://maya1900.github.io/article/202105/download2/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/vue/">vue</a><a class="post-meta__tags" href="/tags/%E4%B8%8B%E8%BD%BD/">下载</a></div><div class="post-share"><div class="social-share" data-image="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/202105/codemirror/" title="实现codemirror的自定义提示的功能"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/17617eb644fd4869c7d7070f6b0e8127.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">实现codemirror的自定义提示的功能</div></div><div class="info-2"><div class="info-item-1">效果图 前言原本是使用 codemirror 的方法来实现，结果在得到行内容的时候问题不能第一次得到括号&#x2F;花括号这样的符号，需要打两遍，而且实际项目中还需要做遍历操作，需要的参数过多。于是使用了 vue-codemirror，基于它封装的 vue 插件，而且功能使用上也比较方便，遂使用。 代码123456789101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899100101102103104105106107108109110111112113114115116117118119120121122123124125&lt;template&gt; &lt;div class=&quot;main&quot;&gt; &lt;codemirror re...</div></div></div></a><a class="pagination-related" href="/article/202105/updown/" title="vue+axios+nodejs实现简单上传下载"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">vue+axios+nodejs实现简单上传下载</div></div><div class="info-2"><div class="info-item-1">上传1234&lt;div class=&quot;upload&quot;&gt; &lt;input type=&quot;file&quot; name=&quot;file&quot; @change=&quot;change&quot; /&gt; &lt;button @click=&quot;upload&quot;&gt;上传&lt;/button&gt;&lt;/div&gt; 1234567891011121314upload() &#123; let formData = new FormData(); formData.append(&quot;file&quot;, this.file); axios .post(&quot;http://localhost:3000/request/profile&quot;, formData) .then((res) =&gt; &#123; console.log(res.data); &#125;);&#125;,change(e) &#123; let file = ...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/202105/updown/" title="vue+axios+nodejs实现简单上传下载"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-09</div><div class="info-item-2">vue+axios+nodejs实现简单上传下载</div></div><div class="info-2"><div class="info-item-1">上传1234&lt;div class=&quot;upload&quot;&gt; &lt;input type=&quot;file&quot; name=&quot;file&quot; @change=&quot;change&quot; /&gt; &lt;button @click=&quot;upload&quot;&gt;上传&lt;/button&gt;&lt;/div&gt; 1234567891011121314upload() &#123; let formData = new FormData(); formData.append(&quot;file&quot;, this.file); axios .post(&quot;http://localhost:3000/request/profile&quot;, formData) .then((res) =&gt; &#123; console.log(res.data); &#125;);&#125;,change(e) &#123; let file = ...</div></div></div></a><a class="pagination-related" href="/article/202106/bind/" title="bind与vue bind"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-06-21</div><div class="info-item-2">bind与vue bind</div></div><div class="info-2"><div class="info-item-1">vue bindvue的固定作用域：在methds里，vue使this指向始终指向了vue实例。 思路： 1.判断是否支持bind 2.兼容写法里传入函数fn和对象ctx 3.返回一个新函数，调用函数时使用call方法直接绑定函数作用域为ctx(为什么要返回一个新函数？bind不是立即执行的，需要调用才能执行) 12345678910111213141516171819202122// 兼容bind方法// 使用到了函数柯里化function polyfillBind(fn, ctx) &#123; // a 是 bind 指向里的第一个参数 // arguments 是bind指向里的参数集合 function boundFn(a) &#123; var l = arguments.length return l ? ( l &gt; 1 ? fn.apply(ctx, arguments) : fn.call(ctx, a) ) : fn.call(ctx) &#125; boundFn._length = fn....</div></div></div></a><a class="pagination-related" href="/article/202108/vue-next/" title="vue3里的工具函数"><img class="cover" src="https://z3.ax1x.com/2021/08/29/hGX38I.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-08-29</div><div class="info-item-2">vue3里的工具函数</div></div><div class="info-2"><div class="info-item-1">ts 转 js,学习。 12345678910111213141516171819202122232425262728293031323334353637383940414243444546474849505152535455565758596061626364656667686970717273747576777879808182838485868788899091929394959697989910010110210310410510610710810911011111211311411511611711811912012112212312412512612712812913013113213313413513613713813914014114214314414514614714814915015115215315415515615715815916016116216316416516616716816917017117217317417517617717817918018118218318418518618718818919019119219319419519619719...</div></div></div></a><a class="pagination-related" href="/article/2023/vue/" title="vue知识整理"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-16</div><div class="info-item-2">vue知识整理</div></div><div class="info-2"><div class="info-item-1">一、Vue 基础 1. Vue 的基本原理当一个 Vue 实例创建时，Vue 会遍历 data 中的属性，用 Object.defineProperty（vue3.0 使用 proxy ）将它们转为 getter&#x2F;setter，并且在内部追踪相关依赖，在属性被访问和修改时通知变化。 每个组件实例都有相应的 watcher 程序实例，它会在组件渲染的过程中把属性记录为依赖，之后当依赖项的 setter 被调用时，会通知 watcher 重新计算，从而致使它关联的组件得以更新。对象内部通过 defineReactive 方法，使用 Object.defineProperty 将属性进行劫持（只会劫持已经存在的属性），数组则是通过重写数组方法来实现。当页面使用对应属性时，每个属性都拥有自己的 dep 属性，存放他所依赖的 watcher（依赖收集），当属性变化后会通知自己对应的 watcher 去更新(派发更新)。 2. 双向数据绑定的原理 采用数据劫持结合发布者-订阅者模式的方式，通过Object.defineProperty()来劫持各个属性的setter，ge...</div></div></div></a><a class="pagination-related" href="/article/202105/tooltip/" title="vue-cli3中使用bootstrap"><img class="cover" src="https://z3.ax1x.com/2021/05/30/2VOxOI.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-30</div><div class="info-item-2">vue-cli3中使用bootstrap</div></div><div class="info-2"><div class="info-item-1">1. 引入 bootstrapbootsrap 依赖 jquery，使用 bootsrap 先引入 jquery，（不用引入 popper.js） 1yarn add bootstrap@3 jquery 2. 在 main.js 中引入12345678import &#x27;bootstrap&#x27;;// 引入bootstrap样式import &#x27;bootstrap/dist/css/bootstrap.min.css&#x27;;import &#x27;bootstrap/dist/js/bootstrap.min.js&#x27;;// 全局注册 $Vue.prototype.$ = $; 直接在实例中引入（这里只使用 tooltip 提示部分） 1234567891011121314methods: &#123; initApp () &#123; // 避免命名冲突 const bootstrapTooltip = $.fn.tooltip.noConflict() $.fn.tooltip = bootstrapToolti...</div></div></div></a><a class="pagination-related" href="/article/202105/vue-webpack-templete/" title="手动搭建vue开发环境"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-21</div><div class="info-item-2">手动搭建vue开发环境</div></div><div class="info-2"><div class="info-item-1">前言根据面试官：自己搭建过 vue 开发环境吗？ 这么一篇文章，于是自己开始动手一遍，发生了非常多的问题，同时也意识到 webpack 的学习还不够，准备写完这个后，再来深入学习一遍 webpack。 步骤 初始化项目 配置项目功能 es6 转 es5 scss 转 css postcss 添加后缀 html-webpack-plugin 自动引入 js 配置 devServer 热更新 配置资源打包 识别.vue 文件 定义环境变量 区分生产环境&#x2F;开发环境 集成 vue-router 集成 vuex 这里主要就是照着博主的文章敲了一遍代码，整理下思路，主要写点遇到的问题。 版本webpack 最大的问题就是版本问题，插件与 webpack 版本不匹配出现的错误也是使用 webpack 最多的，没有之一，故先列出本次使用版本。 1234// 使用版本 &quot;webpack&quot;: &quot;^5.37.0&quot;, &quot;webpack-cli&quot;: &quot;^4.7.0&quot;, &quot;webpack-d...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A8%E5%8D%95%E6%8F%90%E4%BA%A4%E6%B3%95"><span class="toc-number">1.</span> <span class="toc-text">表单提交法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#axios%E6%96%B9%E6%B3%95"><span class="toc-number">2.</span> <span class="toc-text">axios方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#node%E5%90%8E%E7%AB%AF"><span class="toc-number">3.</span> <span class="toc-text">node后端</span></a></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>vue3 使用 params 传递数据，接收时 params 里的值为空 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Discarded invalid param(s) “id“,“name“,“age“when navigating   vue3 使用 params 传递数据，接收时 params 里的值为空。 点开链接后发现了原因，点击查看更新日志。   也就是说，从 Vue Router 的 2022-8-22 这次更新后，我们使用上面的方式在新页面无法获取： vue 也给我们提出了解决方案：  数据放"><meta property="og:type" content="article"><meta property="og:title" content="vue3 使用 params 传递数据，接收时 params 里的值为空"><meta property="og:url" content="https://maya1900.github.io/article/2023/vue3-param/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="Discarded invalid param(s) “id“,“name“,“age“when navigating   vue3 使用 params 传递数据，接收时 params 里的值为空。 点开链接后发现了原因，点击查看更新日志。   也就是说，从 Vue Router 的 2022-8-22 这次更新后，我们使用上面的方式在新页面无法获取： vue 也给我们提出了解决方案：  数据放"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/4acc4f57c9045584767e15a45969ff4b.png"><meta property="article:published_time" content="2023-04-24T13:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.726Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="vue"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/4acc4f57c9045584767e15a45969ff4b.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "vue3 使用 params 传递数据，接收时 params 里的值为空",
+  "url": "https://maya1900.github.io/article/2023/vue3-param/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/4acc4f57c9045584767e15a45969ff4b.png",
+  "datePublished": "2023-04-24T13:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.726Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2023/vue3-param/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"vue3 使用 params 传递数据，接收时 params 里的值为空",isHighlightShrink:!1,isToc:!1,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">vue3 使用 params 传递数据，接收时 params 里的值为空</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">vue3 使用 params 传递数据，接收时 params 里的值为空</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2023-04-24T13:00:00.000Z" title="发表于 2023-04-24 21:00:00">2023-04-24</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.726Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/vue/">vue</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">257</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>2 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><blockquote><p>Discarded invalid param(s) “id“,“name“,“age“when navigating</p></blockquote><p><img src="https://s3-us-west-2.amazonaws.com/secure.notion-static.com/a2335659-a312-4527-a685-ff0cd7979301/Untitled.png" alt="Untitled"></p><p>vue3 使用 params 传递数据，接收时 params 里的值为空。</p><p>点开链接后发现了原因，<a target="_blank" rel="noopener" href="https://github.com/vuejs/router/blob/main/packages/router/CHANGELOG.md#414-2022-08-22">点击查看更新日志</a>。</p><p><img src="https://cdn.jsdelivr.net/gh/liaoyio/imgHosting/DjangoS1.png" alt="https:&#x2F;&#x2F;cdn.jsdelivr.net&#x2F;gh&#x2F;liaoyio&#x2F;imgHosting&#x2F;DjangoS1.png"></p><p><img src="https://cdn.jsdelivr.net/gh/liaoyio/imgHosting/DjangoS2.png" alt="https:&#x2F;&#x2F;cdn.jsdelivr.net&#x2F;gh&#x2F;liaoyio&#x2F;imgHosting&#x2F;DjangoS2.png"></p><p>也就是说，从 Vue Router 的 2022-8-22 这次更新后，我们使用上面的方式在新页面无法获取：</p><p>vue 也给我们提出了解决方案：</p><ol><li><p>数据放在 pinia 或者 vux 仓库里；</p></li><li><p>使用 query 的方式传参；</p><figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup&gt;</span><br><span class="line"><span class="keyword">import</span> &#123; useRouter &#125; <span class="keyword">from</span> <span class="string">&#x27;vue-router&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> router = <span class="title function_">useRouter</span>()</span><br><span class="line"><span class="keyword">const</span> query = &#123; <span class="attr">id</span>: <span class="string">&#x27;1&#x27;</span>, <span class="attr">name</span>: <span class="string">&#x27;ly&#x27;</span>, <span class="attr">phone</span>: <span class="number">13246566476</span>, <span class="attr">age</span>: <span class="number">23</span> &#125;</span><br><span class="line"><span class="keyword">const</span> <span class="title function_">toDetail</span> = (<span class="params"></span>) =&gt; router.<span class="title function_">push</span>(&#123;  <span class="attr">path</span>: <span class="string">&#x27;/detail&#x27;</span>, query &#125;)</span><br><span class="line"></span><br><span class="line">&lt;/script&gt;</span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">template</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">  <span class="tag">&lt;<span class="name">el-button</span> <span class="attr">type</span>=<span class="string">&quot;danger&quot;</span> @<span class="attr">click</span>=<span class="string">&quot;toDetail&quot;</span>&gt;</span>查看情页<span class="tag">&lt;/<span class="name">el-button</span>&gt;</span></span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">template</span>&gt;</span></span></span><br></pre></td></tr></table></figure></li><li><p>动态路由匹配；</p><figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// params 传递的参数: &#123; id: &#x27;1&#x27;, name: &#x27;ly&#x27;, phone: 13246566476, age: 23 &#125;</span></span><br><span class="line"></span><br><span class="line">&#123;</span><br><span class="line">      <span class="attr">path</span>: <span class="string">&#x27;/detail/:id/:name/:phone/:age&#x27;</span>,</span><br><span class="line">      <span class="attr">name</span>: <span class="string">&#x27;detail&#x27;</span>,</span><br><span class="line">      <span class="attr">component</span>: <span class="function">() =&gt;</span> <span class="keyword">import</span>(<span class="string">&#x27;@/views/detail/index.vue&#x27;</span>)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></li><li><p>传递 state，在 history.state 里接收；</p><figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup&gt;</span><br><span class="line"><span class="keyword">import</span> &#123; useRouter &#125; <span class="keyword">from</span> <span class="string">&#x27;vue-router&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> router = <span class="title function_">useRouter</span>()</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> params = &#123; <span class="attr">id</span>: <span class="string">&#x27;1&#x27;</span>, <span class="attr">name</span>: <span class="string">&#x27;ly&#x27;</span>, <span class="attr">phone</span>: <span class="number">13246566476</span>, <span class="attr">age</span>: <span class="number">23</span> &#125;</span><br><span class="line"><span class="keyword">const</span> <span class="title function_">toDetail</span> = (<span class="params"></span>) =&gt; router.<span class="title function_">push</span>(&#123; <span class="attr">name</span>: <span class="string">&#x27;detail&#x27;</span>, <span class="attr">state</span>: &#123; params &#125; &#125;)</span><br><span class="line"></span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">template</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">  <span class="tag">&lt;<span class="name">el-button</span> <span class="attr">type</span>=<span class="string">&quot;danger&quot;</span> @<span class="attr">click</span>=<span class="string">&quot;toDetail&quot;</span>&gt;</span>查看情页<span class="tag">&lt;/<span class="name">el-button</span>&gt;</span></span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">template</span>&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 接收方</span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">template</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">  <span class="tag">&lt;<span class="name">div</span>&gt;</span>&#123;&#123; historyParams &#125;&#125;<span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;/<span class="name">template</span>&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">script</span> <span class="attr">setup</span> <span class="attr">lang</span>=<span class="string">&quot;ts&quot;</span>&gt;</span><span class="language-javascript"></span></span></span><br><span class="line"><span class="language-javascript"><span class="language-xml"></span></span></span><br><span class="line"><span class="language-javascript"><span class="language-xml"><span class="keyword">const</span> historyParams = history.<span class="property">state</span>.<span class="property">params</span></span></span></span><br><span class="line"><span class="language-javascript"><span class="language-xml"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;history.state&#x27;</span>, history.<span class="property">state</span>)</span></span></span><br><span class="line"><span class="language-javascript"><span class="language-xml"></span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span></span><br></pre></td></tr></table></figure></li><li><p>使用路由 meta 方式传递</p></li></ol></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2023/vue3-param/">https://maya1900.github.io/article/2023/vue3-param/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/vue/">vue</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/4acc4f57c9045584767e15a45969ff4b.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2023/vue-virtual/" title="vue3 虚拟列表"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">vue3 虚拟列表</div></div><div class="info-2"><div class="info-item-1">1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465666768697071727374757677787980818283848586878889909192939495&lt;template&gt; &lt;el-dialog v-model=&quot;isShow&quot; width=&quot;500px&quot; title=&quot;关联&quot;&gt; &lt;div class=&quot;container&quot;&gt; &lt;div class=&quot;left&quot;&gt; &lt;el-scrollbar wrap-class=&quot;list-wrapper&quot; @scroll=&quot;handleScroll($event)&quot;&gt; &lt;div cla...</div></div></div></a><a class="pagination-related" href="/article/2023/keep-alive/" title="keep-alive理解"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/377d8c3a1e47d5760609873be26e4073.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">keep-alive理解</div></div><div class="info-2"><div class="info-item-1">组件实现keep-alive 是 vue 的内置组件，用于缓存组件状态，定义在  src/core/components/keep-alive.js  中： 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465666768export default &#123; name: &#x27;keep-alive&#x27;, abstract: true, props: &#123; include: patternTypes, exclude: patternTypes, max: [String, Number], &#125;, created() &#123; this.cache = Object.create(null); this.keys = []; &#125;, destroyed() &#123; for (const ke...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/202106/bind/" title="bind与vue bind"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-06-21</div><div class="info-item-2">bind与vue bind</div></div><div class="info-2"><div class="info-item-1">vue bindvue的固定作用域：在methds里，vue使this指向始终指向了vue实例。 思路： 1.判断是否支持bind 2.兼容写法里传入函数fn和对象ctx 3.返回一个新函数，调用函数时使用call方法直接绑定函数作用域为ctx(为什么要返回一个新函数？bind不是立即执行的，需要调用才能执行) 12345678910111213141516171819202122// 兼容bind方法// 使用到了函数柯里化function polyfillBind(fn, ctx) &#123; // a 是 bind 指向里的第一个参数 // arguments 是bind指向里的参数集合 function boundFn(a) &#123; var l = arguments.length return l ? ( l &gt; 1 ? fn.apply(ctx, arguments) : fn.call(ctx, a) ) : fn.call(ctx) &#125; boundFn._length = fn....</div></div></div></a><a class="pagination-related" href="/article/2023/vues-source/" title="vue源码知识点"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-16</div><div class="info-item-2">vue源码知识点</div></div><div class="info-2"><div class="info-item-1">new Vue 发生了什么？合并配置、初始化生命周期、初始化自定义事件、渲染、beforeCreate、初始化 inject、响应式 state、provide、created、mount 挂载。 从模板和数据渲染到最终的页面？new Vue → init → $mount → compile → render → vnode → patch → DOM Vue 的异步更新利用浏览器的异步任务队列实现。 数据更新后，调用 dep.notify()方法，通知 dep 里的所有 watcher 执行 update 方法，wathcer.update 将 watcher 自己放入一个 watcher 队列（全局 queue 数组）。 通过 nextTick 方法将一个刷新 watcher 队列的方法（flushSchedulerQueue 函数）放入全局的 callbacks 数组中。如果浏览器队列里没有 flushCallbacks 的函数，则执行 timeFunc 方法，将 flushCallbacks 加入异步队列 flushCallbacks 执行 callbacks 数组里的...</div></div></div></a><a class="pagination-related" href="/article/202105/debug/" title="vue调试的三种方法"><img class="cover" src="https://z3.ax1x.com/2021/05/04/gnL9sO.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-04</div><div class="info-item-2">vue调试的三种方法</div></div><div class="info-2"><div class="info-item-1">一、console.log这个开始学就会，不演示了。重要的是需要养成这样的能力，代码出了问题，光看是看不出来问题的。 二、debugger方法 vscode安装插件，debugger for chrome; 在代码需要打断点的位置，写上debugger(如果安装eslint可能报错，这时鼠标移到代码出现小灯泡，点击选第一项忽略即可); npm run serve启动，到了断点位置浏览器会停下来; 在浏览器里使用步进开始调试。 三、vscode里断点调试 在需要的位置打断点(每行行号前面)； 2. 点击菜单栏–运行–启动调试，在弹出的框里选chrome，进入launch配置，配置好url，再次启动调试就打开一个调试窗口； 3. 操作到我们打断点的位置，就可以看到vscode代码运行停止到断点位置，然后我们再进行自己的代码调试。</div></div></div></a><a class="pagination-related" href="/article/202105/vue-permission/" title="vue动态路由的前端控制"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/a30f7a789262dcddce8a5de3a9036309.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-23</div><div class="info-item-2">vue动态路由的前端控制</div></div><div class="info-2"><div class="info-item-1">前言动态路由权限控制这块主要是几种，前端控制&#x2F;后端控制&#x2F;登录与菜单页分离等。本篇主要是分享下对路由在前端控制，这里使用了vue-element-admin的方法 使用 前端使用 vue+element-ui 后端使用 nodejs+koa demo 效果 步骤 先定义好常规路由与动态路由列表 需要在 vuex 里维护权限，根据不同角色来分配路由 在 router.beforeEach 里来动态添加路由表 页面通过获得的路由来进行渲染 注意 退出前需要有重置路由这一操作，否则在用户不刷新的情况下，先登录管理员，再登录普通用户时，普通用户页面也有了管理员权限的页面。 在使用 next(…route, replace: true)时会产生一个报错，在 router 的 index.js 里加一段代码就好了（见完整源码） 关键源码12345678910111213141516171819202122232425262728293031323334// src/permission.jsrouter.beforeEach(asy...</div></div></div></a><a class="pagination-related" href="/article/202108/vue-admin/" title="vue-element-admin里面的知识点"><img class="cover" src="https://z3.ax1x.com/2021/08/08/fQhR9e.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-08-08</div><div class="info-item-2">vue-element-admin里面的知识点</div></div><div class="info-2"><div class="info-item-1">记录一些值得学习的知识点 一、scss部分scss里的函数使用： 1234567891011/*src\styles\btn.scss*/@import &#x27;./variables.scss&#x27;;@mixin colorBtn($color) &#123; background: $color;&#125;.blue-btn &#123; @include colorBtn($blue)&#125; 12/*src\styles\variables.scss*/$blue:#324157; 二、TagsView部分 router-link使用tag属性来控制被浏览器渲染成何种元素； 自定义的右击事件@contextmenu.prevent.native； slot的使用 element里的隐藏组件el-scrollbar滚动条 1234567891011121314151617&lt;-- src\layout\components\TagsView\index.vue --&gt; &lt;scroll-pane ref=&quot;scroll...</div></div></div></a><a class="pagination-related" href="/article/202105/download2/" title="vue+nodejs的第二种下载方式"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-11</div><div class="info-item-2">vue+nodejs的第二种下载方式</div></div><div class="info-2"><div class="info-item-1">其实这里也没啥，就是使用了表单的下载，哈哈～ 表单提交法1234import &#123;downloadFile&#125; from &quot;../until/download&quot;; downloadB () &#123; downloadFile(&#x27;http://localhost:3000/request/download&#x27;, &#123;name: this.name&#125;) &#125; 123456789101112131415161718192021222324// download.jsimport $ from &#x27;jquery&#x27;const downloadFile = ($url, $obj) =&gt; &#123; const param = &#123; url: $url, obj: $obj &#125; if (!param.url) &#123; return &#125; const generat...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

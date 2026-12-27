@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>浏览器渲染流程和性能优化 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="浏览器中的进程 浏览器进程：负责界面显示、用户交互、子进程管理，同时提供存储等功能。 渲染进程：核心任务是将 HTML、CSS 和 JavaScript 转换为用户可以与之交互的网页。 GPU 进程：网页、Chrome 的 UI 界面都选择采用 GPU 来绘制 网络进程：主要负责页面的网络资源加载。 插件进程：主要是负责插件的运行。  渲染进程中的线程 **GUI 渲染线程：**负责渲染浏览器界面"><meta property="og:type" content="article"><meta property="og:title" content="浏览器渲染流程和性能优化"><meta property="og:url" content="https://maya1900.github.io/article/2023/browerrender/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="浏览器中的进程 浏览器进程：负责界面显示、用户交互、子进程管理，同时提供存储等功能。 渲染进程：核心任务是将 HTML、CSS 和 JavaScript 转换为用户可以与之交互的网页。 GPU 进程：网页、Chrome 的 UI 界面都选择采用 GPU 来绘制 网络进程：主要负责页面的网络资源加载。 插件进程：主要是负责插件的运行。  渲染进程中的线程 **GUI 渲染线程：**负责渲染浏览器界面"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png"><meta property="article:published_time" content="2023-02-26T08:00:12.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.725Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="浏览器"><meta property="article:tag" content="渲染"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "浏览器渲染流程和性能优化",
+  "url": "https://maya1900.github.io/article/2023/browerrender/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png",
+  "datePublished": "2023-02-26T08:00:12.000Z",
+  "dateModified": "2026-12-27T08:20:11.725Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2023/browerrender/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"浏览器渲染流程和性能优化",isHighlightShrink:!1,isToc:!0,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">浏览器渲染流程和性能优化</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">浏览器渲染流程和性能优化</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2023-02-26T08:00:12.000Z" title="发表于 2023-02-26 16:00:12">2023-02-26</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.725Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%B5%8F%E8%A7%88%E5%99%A8/">浏览器</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1187</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>5 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><h2 id="浏览器中的进程"><a href="#浏览器中的进程" class="headerlink" title="浏览器中的进程"></a>浏览器中的进程</h2><ul><li>浏览器进程：负责界面显示、用户交互、子进程管理，同时提供存储等功能。</li><li>渲染进程：核心任务是将 HTML、CSS 和 JavaScript 转换为用户可以与之交互的网页。</li><li>GPU 进程：网页、Chrome 的 UI 界面都选择采用 GPU 来绘制</li><li>网络进程：主要负责页面的网络资源加载。</li><li>插件进程：主要是负责插件的运行。</li></ul><h2 id="渲染进程中的线程"><a href="#渲染进程中的线程" class="headerlink" title="渲染进程中的线程"></a>渲染进程中的线程</h2><ul><li>**GUI 渲染线程：**负责渲染浏览器界面，解析 HTML，CSS，构建 DOM 树和 RenderObject 树，布局和绘制等。</li><li>**JS 引擎线程：**也称为 JS 内核，负责解析 Javascript 脚本，运行代码。</li><li>**事件触发线程：**归属于浏览器内核而不是 JS 引擎，用来控制事件循环</li><li>**定时器触发线程：**setInterval 与 setTimeout 所在线程</li><li>**异步 http 请求线程：**在 XMLHttpRequest 在连接后是通过浏览器新开一个线程请求</li></ul><h2 id="页面渲染流程"><a href="#页面渲染流程" class="headerlink" title="页面渲染流程"></a>页面渲染流程</h2><ol><li>构建 DOM 树</li><li>构建 CSS 树</li><li>合成 render 树</li><li>根据渲染树来布局，计算每个节点的几何信息</li><li>将各个节点绘制到屏幕上</li></ol><h2 id="进程之间的通信方式"><a href="#进程之间的通信方式" class="headerlink" title="进程之间的通信方式"></a>进程之间的通信方式</h2><p>管道通信、消息队列通信、信号量通信、共享内存通信、套接字通信</p><h2 id="浏览器多个标签页之间的通信？"><a href="#浏览器多个标签页之间的通信？" class="headerlink" title="浏览器多个标签页之间的通信？"></a>浏览器多个标签页之间的通信？</h2><p>websocket、sharedWorker、localStorage、postMessage</p><h2 id="Service-Workder-的理解"><a href="#Service-Workder-的理解" class="headerlink" title="Service Workder 的理解"></a>Service Workder 的理解</h2><p>Service Worker 是运行在浏览器背后的<strong>独立线程</strong>，一般可以用来实现缓存功能。使用 Service Worker 的话，传输协议必须为  <strong>HTTPS</strong>。因为 Service Worker 中涉及到请求拦截，所以必须使用 HTTPS 协议来保障安全。</p><p>Service Worker 实现缓存功能一般分为三个步骤：首先需要先注册 Service Worker，然后监听到  <code>install</code>  事件以后就可以缓存需要的文件，那么在下次用户访问的时候就可以通过拦截请求的方式查询是否存在缓存，存在缓存的话就可以直接读取缓存文件，否则就去请求数据。</p><h2 id="浏览器资源缓存的位置"><a href="#浏览器资源缓存的位置" class="headerlink" title="浏览器资源缓存的位置"></a>浏览器资源缓存的位置</h2><ul><li>Service Worker</li><li>Memory Cache 内存缓存</li><li>Disk Cache</li></ul><p>Disk Cache：Push Cache 是 HTTP&#x2F;2 中的内容，当以上三种缓存都没有命中时，它才会被使用。**并且缓存时间也很短暂，只在会话（Session）中存在，一旦会话结束就被释放</p><h2 id="Performance-性能指标"><a href="#Performance-性能指标" class="headerlink" title="Performance 性能指标"></a>Performance 性能指标</h2><p>FP：首次绘制时间，页面第一次绘制像素的时间</p><p>FCP：首次内容绘制时间，页面第一次绘制文本、图片、非空白元素的时间</p><p>FMP：首次有效绘制时间。主要元素绘制完成时间</p><p>LCP：最大内容绘制时间</p><p>CLS：累计位移偏移。页面上非预期的位移波动。计算方式为：位移影响的面积 * 位移距离</p><p>TTI：首次可交互时间。</p><p>FID：首次输入延迟。FCP 和 TTI 之间用户首次与页面交互时响应的延迟</p><p>TBT：阻塞总时间。FCP 到 TTI 之间所有长任务的阻塞时间总和</p><h2 id="渲染优化"><a href="#渲染优化" class="headerlink" title="渲染优化"></a>渲染优化</h2><ul><li>针对 js<ul><li>js 脚本放 body 最后</li><li>js 延迟加载</li></ul></li><li>针对 css<ul><li>使用 link 而不用 import</li><li>css 少可以使用内嵌</li></ul></li><li>针对 dom、css 树<ul><li>html 层级不要太深</li><li>语义化标签</li><li>减少 css 的层级</li></ul></li><li>减少回流和重绘<ul><li>不使用 table 布局</li><li>不频繁操作元素样式，可以修改类名</li><li>使用绝对定位脱离文档流</li><li>创建 documentFragment 完成所有 dom 操作</li><li>设置元素 displaynone 操作完成后再回显</li><li>将多个 dom 操作放在一起完成</li></ul></li></ul><h2 id="如何优化关键渲染路径？"><a href="#如何优化关键渲染路径？" class="headerlink" title="如何优化关键渲染路径？"></a>如何优化关键渲染路径？</h2><p>能阻塞网页首次渲染的资源称为<code>关键资源</code>，为尽快完成首次渲染，我们需要最大限度减小以下三种可变因素：</p><ul><li>**关键资源的数量：**可能阻止网页首次渲染的资源</li><li><strong>关键路径长度</strong>：获取所有关键资源所需的往返次数或总时间</li><li><strong>关键字节的数量</strong>：实现网页首次渲染所需的总字节数</li></ul><p>方法有：</p><ol><li>优化 DOM：缩小文件尺寸、使用 gzip 压缩、使用缓存</li><li>优化 cssDom：首屏渲染需要使用的 CSS 通过 style 标签内嵌到 head 标签中，其余 CSS 资源使用异步的方式非阻塞加载、避免使用 import</li><li>异步 js</li><li>preload、prefetch 预加载资源</li></ol><h2 id="参考："><a href="#参考：" class="headerlink" title="参考："></a>参考：</h2><p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/516574343">浏览器渲染流程和性能优化</a></p><p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/57752042">优化关键渲染路径</a></p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2023/browerrender/">https://maya1900.github.io/article/2023/browerrender/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8/">浏览器</a><a class="post-meta__tags" href="/tags/%E6%B8%B2%E6%9F%93/">渲染</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2023/c/" title="C盘清理的一些方法"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/aa04a2681accf7b1dd45bb5f8dac9249.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">C盘清理的一些方法</div></div><div class="info-2"><div class="info-item-1">首先使用常规方法： 1.清除临时文件右键开发菜单，选择管理员运行cmd，输入%temp%回车，shift+delete删除所有近视文件。 2. 磁盘清理右键c盘，属性，选择磁盘清理，对话窗选择清理系统文件，全部勾选，点击清理。 3. 清理系统更新后的文件删除c盘里的windows.old整个文件夹。 4. 更改桌面路径把桌面的位置移动到其他盘的文件夹去。 在其他盘新建一个空文件夹，把现在桌面上的东西放到这里，打开资源管理，右击桌面文件夹，选项卡选择位置，移动，然后选择刚新建的文件夹，应用。 然后是使用软件清理： 1. 使用Dism++软件清理选择dism++的空间回收，按需要扫描，正常的可以全部勾选，然后清理。 2. 使用spaceSniffer软件清理使用它来分析c盘所有文件夹的大小，根据需要来清理文件。 可以清理的有微信的用户文件夹（我的高达8G）、$getCurrent（系统的更新文件，直接shift删除）、hiberfil.sys（是系统休眠文件，在cmd里执行powercfg -h off关闭休眠这个文件就没了）、pagefile.sys（系统的虚拟内存目录，把这个目录...</div></div></div></a><a class="pagination-related" href="/article/2023/design/" title="项目设计"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/angel-db.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">项目设计</div></div><div class="info-2"><div class="info-item-1">项目负责人的职责目标：保证项目按时、按质量的交付上线，以及上线之后的安全稳定运行。 把控需求 需求评审 提出问题 争取开发周期 技术方案设计 开发文档 评审 开发 通用逻辑 核心代码 底层开发 监督项目质量 指定规范 定期审核 代码测试 跟踪进度 每天 10 分钟早会 收集进度、风险和问题 稳定运行 把握运行状态 增加统计和监控 要让你设计一个前端统计 SDK ，你会如何设计？ 统计范围 自定义事件（pv） 性能统计 错误统计 代码结构 使用类 发送数据 img 无跨域限制 自定义事件 编写方法 性能统计 performance.timing 错误统计 error unhandlerejection app.config.errorHandler sourcemap 的作用？Sourcemap构建了处理前以及处理后的代码之间的一座桥梁，方便定位生产环境中出现  bug  的位置。 webpack 通过 devtool 来配置 sourcemap 何时用 SPA 何时用 MPA ？SPA 适用于一个综合应用。功能较多，一个页面展...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/2022/garbage/" title="浏览器垃圾回收机制"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202203082102262.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-03-08</div><div class="info-item-2">浏览器垃圾回收机制</div></div><div class="info-2"><div class="info-item-1">浏览器垃圾回收机制GC是什么GC: Garbage Collection 垃圾产生 &amp;&amp; 回收12let a = &#123; name: &#x27;炼狱先生&#x27; &#125;a = [1, 2, 3] { name: &#39;炼狱先生&#39; } 保存在堆内存中，当a被重新赋值数组[1,2,3]，那么它的引用关系就没有了，即变成了垃圾。 栈内存所存的基础数据类型大小是固定的，有操作系统自动分配和释放的；堆内存所存数据大小不固定，系统无法自动释放，需要js引擎手动释放 常见的垃圾回收策略常见的两种：标记清除和引用计数 标记清除执行gc时，递归遍历所有的对象，对可达对象进行标记，不可达对象当成垃圾回收。 类似： 垃圾收集器在运行时给内存的所有变量加上一个标记，假设所有对象都是垃圾，全标记0； 然后从跟对象开始遍历，把不是垃圾的节点改成1； 结束后清理所有标记为0的垃圾，销毁回收他们锁占用的空间； 最后，把所有对象修改为0，等待下一轮垃圾回收 引用计数就是判断一个对象的引用数，引用数为0就回收，大于0就不回收。 步骤： 当声明了一个变量并将一个引...</div></div></div></a><a class="pagination-related" href="/article/2023/browser/" title="浏览器原理"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/a30f7a789262dcddce8a5de3a9036309.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-16</div><div class="info-item-2">浏览器原理</div></div><div class="info-2"><div class="info-item-1">一、浏览器安全 1. 什么是 XSS 攻击？（1）概念XSS 攻击指的是跨站脚本攻击，是一种代码注入攻击。攻击者通过在网站注入恶意脚本，使之在用户的浏览器上运行，从而盗取用户的信息如 cookie 等。XSS 的本质是因为网站没有对恶意代码进行过滤攻击者可以通过这种攻击方式可以进行以下操作：获取页面的数据，如 DOM、cookie、localStorage；DOS 攻击，发送合理请求，占用服务器资源，从而使用户无法访问服务器；破坏页面结构；流量劫持（将链接指向某网站）； （2）攻击类型 XSS 可以分为存储型、反射型和 DOM 型 存储型指的是恶意脚本会存储在目标服务器上，当浏览器请求数据时，脚本从服务器传回并执行。 反射型指的是攻击者诱导用户访问一个带有恶意代码的 URL 后，服务器端接收数据后处理，然后把带有恶意代码的数据发送到浏览器端，浏览器端解析这段带有 XSS 代码的数据后当做脚本执行，最终完成 XSS 攻击。 DOM 型指的通过修改页面的 DOM 节点形成的 XSS。 ...</div></div></div></a><a class="pagination-related" href="/article/2022/browertostack/" title="从浏览器到堆栈"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202205050819751.gif" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-05-22</div><div class="info-item-2">从浏览器到堆栈</div></div><div class="info-2"><div class="info-item-1">浏览器的理解浏览器的功能是将用户选择的 web 资源呈现出来，需要从服务器请求资源，并将其显示到浏览器窗口中，资源的格式通常是 HTML，也包括 PDF、image 及其他格式。用户用 URI（Uniform Resource Identifier 统一资源标识符）来指定所请求资源的位置。 W3C 组织对 html 和 css 做了规范，规范中规定了浏览器解释 html 的方式，但是浏览器厂商纷纷做了扩展，并不严格遵循规范，因此出现了很多兼容性问题。 浏览器主要分为两部分：shell 和内核。shell 指浏览器的外壳，主要是提供用户界面操作；内核是浏览器的核心，是解析标记语言的程序或模块。 浏览器内核的理解内核组成：内核分为两部分： 渲染引擎：渲染浏览器窗口显示的内容，包括 html、xml 文档及图片，借助插件显示其他类型数据，如 pdf 等； js 引擎：用来解析和执行 javascript，实现网页的动态效果。 常见内核： Trident：IE 内核，长期不更新与 W3C 规范脱节，大量 Bug 问题未解决； Gecko：Firefox 内核，功能强大，但耗费资源； ...</div></div></div></a><a class="pagination-related" href="/article/2022/take-cookie/" title="关于本地调试不携带cookie"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-10-02</div><div class="info-item-2">关于本地调试不携带cookie</div></div><div class="info-2"><div class="info-item-1">最近做公司 vue 老项目，登录成功后又调取其他接口来获取个人信息，发现在线上运行正常，到了本地调试接口报 401，跳转登录页面，登录页面判断已登录又去调个人信息的接口，接口报 401 又跳转登录页面，无限循环下去了…… 通过比较发现，这个获取个人信息的接口在本地调试时没有携带 cookie，而在线上却携带了。 问了其他同事，说换火狐浏览器，还要是低版本的。之前就听说过这样的情况是浏览器机制的问题，谷歌和 edge 不行，只有火狐好使，我在想到底是什么机制 ，没听说过呢？这次遇到，是时候要清楚了。 说要低版本火狐是吧，首先去火狐浏览器官网找，找了一通没找到低版本的下载入口呀，然后百度搜火狐浏览器低版本，找了一通没啥有用的，然后看到一篇《如何降级火狐浏览器》，有点用但是没给地址呀。然后又搜索 firebox 降级，百度搜索一通没啥有用的，脑子一想谷歌搜索试一下？得，一搜索第二个就是，我真的是会谢。。搜索还得是 google 然后就开始尝试，安装 80 版本，不行；安装 60 版本，不行；安装 40 版本，网页都打不开了；安装 50 版本，哎呦终于好使了。 然后我就想这是为什么呢？...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E4%B8%AD%E7%9A%84%E8%BF%9B%E7%A8%8B"><span class="toc-number">1.</span> <span class="toc-text">浏览器中的进程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B8%B2%E6%9F%93%E8%BF%9B%E7%A8%8B%E4%B8%AD%E7%9A%84%E7%BA%BF%E7%A8%8B"><span class="toc-number">2.</span> <span class="toc-text">渲染进程中的线程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B5%E9%9D%A2%E6%B8%B2%E6%9F%93%E6%B5%81%E7%A8%8B"><span class="toc-number">3.</span> <span class="toc-text">页面渲染流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E7%A8%8B%E4%B9%8B%E9%97%B4%E7%9A%84%E9%80%9A%E4%BF%A1%E6%96%B9%E5%BC%8F"><span class="toc-number">4.</span> <span class="toc-text">进程之间的通信方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E5%A4%9A%E4%B8%AA%E6%A0%87%E7%AD%BE%E9%A1%B5%E4%B9%8B%E9%97%B4%E7%9A%84%E9%80%9A%E4%BF%A1%EF%BC%9F"><span class="toc-number">5.</span> <span class="toc-text">浏览器多个标签页之间的通信？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Service-Workder-%E7%9A%84%E7%90%86%E8%A7%A3"><span class="toc-number">6.</span> <span class="toc-text">Service Workder 的理解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E8%B5%84%E6%BA%90%E7%BC%93%E5%AD%98%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="toc-number">7.</span> <span class="toc-text">浏览器资源缓存的位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Performance-%E6%80%A7%E8%83%BD%E6%8C%87%E6%A0%87"><span class="toc-number">8.</span> <span class="toc-text">Performance 性能指标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B8%B2%E6%9F%93%E4%BC%98%E5%8C%96"><span class="toc-number">9.</span> <span class="toc-text">渲染优化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E4%BC%98%E5%8C%96%E5%85%B3%E9%94%AE%E6%B8%B2%E6%9F%93%E8%B7%AF%E5%BE%84%EF%BC%9F"><span class="toc-number">10.</span> <span class="toc-text">如何优化关键渲染路径？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%EF%BC%9A"><span class="toc-number">11.</span> <span class="toc-text">参考：</span></a></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>【5月】每日打卡 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="【5月】 element-ui的一些样式修改 axios的封装，搭建vue的开发环境 webpack的学习 vue的权限路由 项目的逻辑 看完了一本书《你当像鸟飞往你的山》 js一些技巧部分  05.31 不知不觉一个月又过去了，项目中业务逻辑已经不再是问题，只是 pm 提的需求太多… 感冒了几天，吃药也没好，夏天是有点难好吗？ 晚上回来看了 es6 的两个章节，还是有收获的，一些问题比如函数的"><meta property="og:type" content="article"><meta property="og:title" content="【5月】每日打卡"><meta property="og:url" content="https://maya1900.github.io/dayRecord/2105/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="【5月】 element-ui的一些样式修改 axios的封装，搭建vue的开发环境 webpack的学习 vue的权限路由 项目的逻辑 看完了一本书《你当像鸟飞往你的山》 js一些技巧部分  05.31 不知不觉一个月又过去了，项目中业务逻辑已经不再是问题，只是 pm 提的需求太多… 感冒了几天，吃药也没好，夏天是有点难好吗？ 晚上回来看了 es6 的两个章节，还是有收获的，一些问题比如函数的"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://z3.ax1x.com/2021/05/04/gnovTI.png"><meta property="article:published_time" content="2021-04-30T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.728Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="学习打卡"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://z3.ax1x.com/2021/05/04/gnovTI.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【5月】每日打卡",
+  "url": "https://maya1900.github.io/dayRecord/2105/",
+  "image": "https://z3.ax1x.com/2021/05/04/gnovTI.png",
+  "datePublished": "2021-04-30T16:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.728Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/dayRecord/2105/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"【5月】每日打卡",isHighlightShrink:!1,isToc:!0,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">【5月】每日打卡</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">【5月】每日打卡</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2021-04-30T16:00:00.000Z" title="发表于 2021-05-01 00:00:00">2021-05-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.728Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E4%B9%A0%E6%89%93%E5%8D%A1/">学习打卡</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2568</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>10 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><h2 id="【5月】"><a href="#【5月】" class="headerlink" title="【5月】"></a>【5月】</h2><ul><li>element-ui的一些样式修改</li><li>axios的封装，搭建vue的开发环境</li><li>webpack的学习</li><li>vue的权限路由</li><li>项目的逻辑</li><li>看完了一本书《你当像鸟飞往你的山》</li><li>js一些技巧部分</li></ul><h2 id="05-31"><a href="#05-31" class="headerlink" title="05.31"></a>05.31</h2><ul><li>不知不觉一个月又过去了，项目中业务逻辑已经不再是问题，只是 pm 提的需求太多…</li><li>感冒了几天，吃药也没好，夏天是有点难好吗？</li><li>晚上回来看了 es6 的两个章节，还是有收获的，一些问题比如函数的 length、作用域等问题得到了答案。</li></ul><h2 id="05-29-05-30"><a href="#05-29-05-30" class="headerlink" title="05.29 &amp;&amp; 05.30"></a>05.29 &amp;&amp; 05.30</h2><ul><li>昨天加班到 9 点…回来很累了，加上感冒（被空调吹多了）,看了一会 es6 看不下去了，10 点多就睡了…。</li><li>回顾下 es6 部分，感觉用到的地方还是蛮多的，复习下，主要是跟着阮一峰的教程走，重在回顾与理解。</li><li>把笔记整理下。</li></ul><h2 id="05-28"><a href="#05-28" class="headerlink" title="05.28"></a>05.28</h2><ul><li>项目中完成对 flow 的状态添加，功能是实现了，代码部分还有待研究…</li><li>项目添加 bootstrap 按网上的说法添加不成功？还是仔细查找后才可以，这个也要再研究下…</li><li>回来后翻阅了些博客文章，记住了浏览器向服务器发送请求的过程：有缓存调用缓存不发请求，没有缓存时先通过 dns 解析 ip 地址，然后应用层–传输层–网络层–数据链路层–物理层，在传输层里发送 tcp&#x2F;ip 请求，建立三次握手（client 向 server 发送 syn 包，server 发到返回 syn+ack 包，client 再向 server 发送 ack 确认），成功后向服务器发送请求头，server 发送 ack 确认,再发送数据包，数据包分段发送，每发送一次，client 发送 ack 确认，完成后四次挥手（client 发送 fin 包，server 发送 fin+ack 包，server 再发送 fin 包，client 发送 ack 确认），浏览器请求完数据，进行解析：构建 dom 树，构建 css 树，解析 js 代码生成 render tree,最终渲染到页面。</li></ul><h2 id="05-27"><a href="#05-27" class="headerlink" title="05.27"></a>05.27</h2><ul><li>加班写业务逻辑，恩..</li><li>每天晚上回来想写点东西，又不知道学点啥，左看右看又 0 点到了，啥也没干，想写点东西还写不出来，难受额</li></ul><h2 id="05-26"><a href="#05-26" class="headerlink" title="05.26"></a>05.26</h2><ul><li>很开心今天项目跑通一个流程，与后台交互真的是费事，做二次开发对原项目不了解也是个坏事，不知道每个参数都代表什么</li><li>回来看了下 vue 源码部分，只是解读文章，一小部分，慢慢来吧</li></ul><h2 id="05-25"><a href="#05-25" class="headerlink" title="05.25"></a>05.25</h2><ul><li>与后台调接口真的是相当麻烦，一会是请求问题，一会是数据格式问题，理事会又是后台的问题…</li><li>想自己动手做一个闹钟的小工具，用 electron+react，结果发现自己的 react 已经忘的八九离十了，晚上又复习了下 react 的基础…</li><li>做了下可信的考试，发现自己的 js 基础还是不行，需要好好再学习…</li></ul><h2 id="05-24"><a href="#05-24" class="headerlink" title="05.24"></a>05.24</h2><ul><li>在项目页面上还是准备用 v-if 来控制权限了，做的太多，现在修改花费精力有点大了，看看以后会不会重构吧</li><li>回来继续看 webpack，几篇文章都耐心地看了一下，理解了一些东西，但是不算深，收藏一下，有空继续看。</li></ul><h2 id="05-23"><a href="#05-23" class="headerlink" title="05.23"></a>05.23</h2><ul><li>继续做 vue 权限，写了个简单的 demo，整理笔记<ul><li>后端控制路由是需要将数据返回前端，前端做数据处理后显示在页面上</li><li>还有一种是登录页与主页分离的方式，使用的是全局自定义指令的方式，在主页 vue 实例未创建之前判断权限，成功后再创建主页的 vue 实例</li><li>这个 demo 里使用了 nodejs+koa 的后端写法，简单学习了一个 koa，和 express 差不多，区别是所有功能都是用中间件完成，支持 promise 的链式写法。</li></ul></li><li>接着看下 webpack 的部分，巩固基础</li></ul><h2 id="05-22"><a href="#05-22" class="headerlink" title="05.22"></a>05.22</h2><ul><li>回来做关于 vue 权限控制的部分，理解前端控制&#x2F;后端控制</li></ul><h2 id="05-21"><a href="#05-21" class="headerlink" title="05.21"></a>05.21</h2><ul><li>9 点钟回来，本来说是继续把搭建环境这写完的，结果想找一个好的 markdown 编辑器，找着找着找了一大把 mac 的 pj 软件…额</li><li>项目上的一个功能，想了半天，一个组件内在选择框里选中一项，在另一个组件内实现数据的自动更新，这个只能是通过 watch，我 watch 谁呢，watch state 里的数据，可以吗？恩，使用 mapState 先在组件里拿到值就可以了，gg ～</li><li>在 vue 内给 js 对象里增加属性要用$set 去增加，别用 Object.assign 了，这也是试了半天，诶，这个数据更新了页面怎么没动静呢?醉了</li></ul><h2 id="05-20"><a href="#05-20" class="headerlink" title="05.20"></a>05.20</h2><ul><li>pm 又提了一个需求…,于是又升级了一下 codemirror 的自定义提示的方式；</li><li>又鼓捣了一下独立搭建 vue 开发环境，除了配置生产环境那块，其他都没啥问题，webpack 这个版本问题实在是太糟心了，还是需要进一步的去学习下 webpack 各种功能;</li><li>nodejs+koa 了解一下？</li><li>几种 js 的方法：Object.defineproperty 定义属性\Object.assgin 合并对象\array.lastIndexOf 指定字符串最后出现的位置\Object.prototype.toString.call 判断数据类型，最后一种最有用，返回字符串[object Object|Array|Boolean|…]</li></ul><h2 id="05-19"><a href="#05-19" class="headerlink" title="05.19"></a>05.19</h2><ul><li>时间过得太快了啊…</li><li>对实现的 codemirror 的功能又做了一下整理，就快 12 点了，额</li></ul><h2 id="05-18"><a href="#05-18" class="headerlink" title="05.18"></a>05.18</h2><ul><li>加班，熬夜研究 codemirror 的自定义提示功能，不然第二天过去也是做不出来啊，所幸有一点眉目</li></ul><h2 id="05-17"><a href="#05-17" class="headerlink" title="05.17"></a>05.17</h2><ul><li>回来再看了一个 codemirror 的自定义提示功能，明天去实践一下</li><li>读完《你当像鸟飞往你的山》第二部分，本来只看半个小时的，结果没刹住车…</li></ul><h2 id="05-16"><a href="#05-16" class="headerlink" title="05.16"></a>05.16</h2><ul><li>实践了自己搭建 vue 开发环境（未完），遇到了 webpack5.x 出现的多种问题；</li><li>今天真糟糕，中午没去买电，结果下午就被拉闸了，问房主说晚上才能回来，晚上出去结果门也刷不开了，苦苦在外面呆了大概两个多小时…中途路上还踩到狗屎，这运气也是没谁了</li></ul><h2 id="05-15"><a href="#05-15" class="headerlink" title="05.15"></a>05.15</h2><ul><li>项目的业务逻辑还是有点复杂的，需要想想，但能解决</li><li>回来看了关于 vue 源码的视频，代码还是有点难懂的，再好好学习吧</li><li>完成日计划，给自己一个赞！</li></ul><h2 id="05-14"><a href="#05-14" class="headerlink" title="05.14"></a>05.14</h2><ul><li>看了一晚上的理财，卖了一些基金，准备买点长期持有的</li><li>时间不够用啊，啊…</li></ul><h2 id="05-13"><a href="#05-13" class="headerlink" title="05.13"></a>05.13</h2><ul><li>看了 vue-admin 的、vue 搭建开发环境的文章，模仿写一下代码</li><li>思考：看了一遍文章再对着敲一遍代码效率是不是太低了，晚上感觉没做啥已经 0 点该睡觉了</li><li>完成日计划部分</li></ul><h2 id="05-12"><a href="#05-12" class="headerlink" title="05.12"></a>05.12</h2><ul><li>想了想项目页面逻辑的实现</li><li>开始阅读 vue 的源码</li></ul><h2 id="05-11"><a href="#05-11" class="headerlink" title="05.11"></a>05.11</h2><ul><li>解决上传与下载问题</li><li>Element 样式的修改，表格树形数据的实现：有子级的加入树形结构，调整样式；没有子级的用 v-if 判断，在名称前加小图标，调整位置至表前；</li><li>跳转路由前，全局监控搜索参数实现自身页面数据的重新获取；</li><li>看一道算法题</li></ul><h2 id="05-10"><a href="#05-10" class="headerlink" title="05.10"></a>05.10</h2><ul><li>element-ui 的 css 样式修改：直接去定位到相应的 class 属性进行修改，注意修改时使用父级进行包裹，否则可能影响到其他地方的组件使用。也可以在组件内使用 scoped，出现无法修改的情况时加上!important，不能定位到使用::v-deep 进行 vue 深度穿透。</li><li>在 public 以外引入背景图时可以使用 url(‘~@&#x2F;path…’)的形式来进行引入</li><li>看了一些技术博客，文章,vue 的搭建环境等</li></ul><h2 id="05-09"><a href="#05-09" class="headerlink" title="05.09"></a>05.09</h2><ul><li>整理了 axios 的请求方式</li><li>整理了上传与下载方式</li><li>mac 的操作</li><li>大扫除</li><li>执行日计划部分</li></ul><h2 id="05-08"><a href="#05-08" class="headerlink" title="05.08"></a>05.08</h2><ul><li>项目接口部分的调通</li><li>实践了 axios 的四种请求，并与后台进行对接，熟悉用法</li><li>还是 0 点睡觉</li><li>12 号打新</li></ul><h2 id="05-07"><a href="#05-07" class="headerlink" title="05.07"></a>05.07</h2><ul><li>9 点才回宿舍，axios 五种请求方式，需要实践</li><li>与后台请求数据编码格式与数据格式需要进一步学习</li><li>0 点睡觉</li></ul><h2 id="05-06"><a href="#05-06" class="headerlink" title="05.06"></a>05.06</h2><ul><li>项目请求部分第一步完成，主要卡在点是请求类型上，这里需要进一步学习；</li><li>遇到 actions 的 dispatch.then 的问题，已整理</li><li>读了半小时书</li><li>执行日计划部分</li><li>0 点休息</li></ul><h2 id="05-05"><a href="#05-05" class="headerlink" title="05.05"></a>05.05</h2><ul><li>上午了解学习了 docker 与 k8s</li><li>下午去龙华书城那里看了下书，讲真，它是我见过最好看的图书馆</li><li>晚上执行了下我的计划的剩余部分</li></ul><h2 id="05-04"><a href="#05-04" class="headerlink" title="05.04"></a>05.04</h2><ul><li>买的新 mac 到了，把玩了一下，还可以，但是 m1 的 air 没散热，有些发热；</li><li>学习了拦截请求部分</li><li>整理了三篇笔记</li><li>早上晨跑</li><li>读了半小时书</li></ul><h2 id="05-03"><a href="#05-03" class="headerlink" title="05.03"></a>05.03</h2><ul><li>复习跨域 CORS;</li><li>复习 axios 封装；</li></ul><h2 id="05-02"><a href="#05-02" class="headerlink" title="05.02"></a>05.02</h2><ul><li>早上去了深圳博物馆–古代艺术馆；</li><li>下午去了深圳博物馆–民俗风情馆；</li><li>晚上准备去世界之窗，结果下雨，滚回来了</li></ul><h2 id="05-01"><a href="#05-01" class="headerlink" title="05.01"></a>05.01</h2><p>睡到自然醒，休息了一天，主要是看了下前端的需要技能，职业发展用到的东西，学习转正培训的一些内容，真的是多…</p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/dayRecord/2105/">https://maya1900.github.io/dayRecord/2105/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0%E6%89%93%E5%8D%A1/">学习打卡</a></div><div class="post-share"><div class="social-share" data-image="https://z3.ax1x.com/2021/05/04/gnovTI.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/202105/axios-base/" title="axios的基础封装"><img class="cover" src="https://z3.ax1x.com/2021/05/04/gnoglF.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">axios的基础封装</div></div><div class="info-2"><div class="info-item-1">service.js12345678910111213141516171819202122232425262728293031323334353637383940414243444546474849505152535455import axios from &#x27;axios&#x27;// 创建axios实例const service = axios.create(null)service.defaults.timeout = 50000// 设置form头属性service.defaults.headers.post[&#x27;Content-Type&#x27;] = &#x27;application/x-www-form-urlencoded;charset=UTF-8&#x27;// 切换环境if (process.env.NODE_ENV === &#x27;development&#x27;) &#123; service.defaults.baseURL = &#x27;/api&#x27;&#125; else if (process.env.NODE...</div></div></div></a><a class="pagination-related" href="/createsite/0430/" title="记录github action自动部署hexo butterfly"><img class="cover" src="https://z3.ax1x.com/2021/05/04/gno4T1.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">记录github action自动部署hexo butterfly</div></div><div class="info-2"><div class="info-item-1">前言目前自动部署或者称之为持续集成的博客部署方式有两种，一是 travis-ci 部署，二是 github action 部署，前一种我使用时总是不能自动部署，需要我手动在其网站里 trigger a build，因此使用了第二种方式。 部署前准备 首先可以在本地运行正常； 为项目添加公钥与密钥； actions 里添加运行命令代码； 推送即可以得到。 遇到的问题 生成的网站地址过长？ 自动部署失败？ 部署成功，但是生成的网页是空白的？ 本地运行 本地安装 npm install –save hexo-deployer-git，然后配置根目录下的_config.yml: 1234deploy: type: git repo: git@github.com:maya1900/maya1900.github.io.git branch: master 本地部署到 github: 1hexo clean &amp;&amp; hexo g &amp;&amp; hexo d 创建项目 github 里创建一个空项目，名字起与账户名相同的前缀，如账户名是 maya19...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/dayRecord/2110/" title="【10月】打卡"><img class="cover" src="https://z3.ax1x.com/2021/10/01/4T07FK.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-09-01</div><div class="info-item-2">【10月】打卡</div></div><div class="info-2"><div class="info-item-1">十一计划1号：休息，完成简历2号：出去浪一天3号：准备模一面4号：模面，总结问题，做下步计划5、6、7：弯道超车 10.24为什么一直没更新了？变懒了。学习劲头没那么足了，平时工作加班一直到7、8点回家已经很累了，就想放松；周末只有一天，也是难得休息，emm。。。总结一下，就是动力不足了。只是还是焦虑，下一次我还能找到好工作吗？不学习还有出路吗？要坚持呀少年。</div></div></div></a><a class="pagination-related" href="/dayRecord/2107/" title="【7月】每日打卡"><img class="cover" src="https://z3.ax1x.com/2021/07/02/Ry8Tld.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-07-01</div><div class="info-item-2">【7月】每日打卡</div></div><div class="info-2"><div class="info-item-1">07.22 抽出时间继续， 手写 js 最近在项目上实现 websocket 的功能，恩，我想一下.. you don’t know js 已经看完，一些基础确实理解了大半 07.20 学习，手写了 8 个实现，恩，每天进步一点点 项目上在改 ui，感觉是一个熟悉 Ui 框架的过程，没啥难度，像一个搬运工了额 07.19 有点佛系打卡了，从今天起立个 flag,每天 21:30-23:00 是学习时间 看点手写源码的思路，先来点简单点的，再深入 07.17 算法复杂度 O(f(n)) 时间复杂度： O(1)常数阶：无论代码执行多少行，只要没有循环，这个代码的时间复杂度都是 O(1) O(n)线性阶：代码消耗时间随着 n 的变化而变化 O(n²): 双重循环时 O(logn): 循环里成倍数缩减搜索范围 O(nlogn): 将 O(logn)的代码循环 n 遍 空间复杂度：指执行当前算法要占用多少内存空间 07.12 ~07.13 每天早上利用时间看了下 don’t know，不是能深入看得懂 项目进入改 ui 阶段，没有新的知识学习 现在一看 js 书就困，是哪里的问...</div></div></div></a><a class="pagination-related" href="/dayRecord/2106/" title="【6月】每日打卡"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-06-01</div><div class="info-item-2">【6月】每日打卡</div></div><div class="info-2"><div class="info-item-1">【6 月计划】 看完一本书《杀死一只知更鸟》 啃 vue 源码，逐行理解 坚持每天锻炼 早睡 早上有空时间看 js 部分 【6 月】总结 来深圳的第三个月也已经过完了呀，来到这里有了哪些收获呢？ 熟悉了工作业务，后台对接 axios 的封装等 使用 jsplumb&#x2F;codemirror 等新接触的库 elementui 的熟练使用，包括样式修改 v-deep，添加父级 一些后台的相关知识了解 k8s,doctor,jenkins,yaml 从 0 开始搭建项目，到业务逻辑的实现 … 计划完成度：看书未完额；看源码 1&#x2F;3 未完额；其它完成 下月计划： 把这本书看完； 把《你不知道的 javascript》看的差不多 源码再来亿遍… 在公司有空看算法题目 06.30 今天回来干嘛了呢，两道手写题，找了本《你不知道的 javascript》看看，先在板子上看，在 3lib.net 下载 pdf 不花钱呀，还都是正版书，赞一个 123456789101112131415161718192021222...</div></div></div></a><a class="pagination-related" href="/dayRecord/2109/" title="【9月】打卡"><img class="cover" src="https://z3.ax1x.com/2021/08/02/fCBeFx.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-09-01</div><div class="info-item-2">【9月】打卡</div></div><div class="info-2"><div class="info-item-1">9 月总结9月开启了一个新计划，那就是早起，每天6点起，学习1小时；从结果来看，是坚持下来了，但是输出比较少，东西还是一些反复记不住的；下班后7点8点，基本没看过东西，11点睡觉。一月内巩固了下基础，手写了几个函数，看些博客文章；项目上完成画面小地图，窗口动态调整，日志动态点击，dhtmlx-gantt的封装使用读书？没进行运动？周末早起跑了几次，但是回来却睡了个回笼觉。。就这样？ 09.19一周总结：项目上修复bug，测试问题；实现组件窗口的放大缩小，小地图功能；总结两篇文章，call&#x2F;apply&#x2F;bind&#x2F;new的手写与理解防抖每天早起还是有点效果，只是容易困，过了一小时以后就去睡回笼觉了，T_T，还是坚持不够放弃了晨练，身体机能有点下降，每天都特别困和累。 09.12一周总结：每天6点起床，学习1小时；买了课，备战明年金3银4；写了两篇小结，但记得还不是很牢固；有所放松，缺少动力。 距明年3月还有6个月时间。第一步，扎实基础，预计1个月后模面一面（10月11左右）；具体：每天看3页内容，同时回顾上一天内容；一周末，复习本周学习内容；两周末，复习...</div></div></div></a><a class="pagination-related" href="/dayRecord/2108/" title="【8月】每日打卡,卷土重来"><img class="cover" src="https://z3.ax1x.com/2021/08/02/fCBeFx.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-08-01</div><div class="info-item-2">【8月】每日打卡,卷土重来</div></div><div class="info-2"><div class="info-item-1">08 月 29 日计划：每天 6 点起床，23 点睡觉，开始进入学习模式早上学习 vue3 里的工具函数 08 月 22 日完成仿写 newbee 的项目，了解了 vue3 项目的一些写法整理了一些关于 vue3 的知识点，备查 08 月 18 日git reflog 查看所有分支的操作记录（包括已删除的 commit 操作和 reset 操作）git cherry-pick 把其他分支复制到当前分支 123this[this.type === &#x27;instance&#x27; ? &#x27;updateInstance&#x27; : &#x27;updateDefinition&#x27;]( this.urlParam.id).then((res) =&gt; &#123;&#125;); 08 月 17 日继续敲了下 newbee 的代码部分，vue3 方法都直接写在 setup 里需要页面引用的 return 出来。 08 月 16 日项目上遇到难题了，ui 给的设计图找遍网络找不到插件实现 gantt 图，手写吗。。。 08 月 15 日今天看了并手动敲...</div></div></div></a><a class="pagination-related" href="/dayRecord/2104/" title="【4月】每日打卡"><img class="cover" src="https://z3.ax1x.com/2021/05/04/gnoq6e.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-04-24</div><div class="info-item-2">【4月】每日打卡</div></div><div class="info-2"><div class="info-item-1">每天记录学习摘要，月底总结，坚持！坚持！！ 【4月】 完成项目搭建，jsplumb的基本运用； 研究一些开源项目代码； element-ui的一些使用； 搭建好自己的博客； 制定了一些个人计划； 参加了一次团建活动 4.30 五一快放假了，有点不太想做事了。上午写了两个请求，下午就是一直在研究和后端接口这个事； 起初是跨域问题，后来又是接口的问题。 五一计划：1 号好好休息一天，2 号出去转转，3 号正常作息学习一天，4 号下午休息半天，5 号晚上休息。 4.29 mock 部分又被拦截器影响，需要好好看看了 kubectl 需要–kubeconfig 完成认证部分应该是。 axios 封装、qs 封装及 jsonp 封装还需要理解 4.28 项目实现 mock 部分，主要是本地拦截和 url 地址后的时间戳影响了； 对前端代码进行线上部署，未完。使用 jenkins+docker+harbor 部署，docker 已经 push 成功但 harbor 上不显示镜像，emm… 更换了下主题，使用了 butterfly,感觉比较好看。 再了解下 docker 与 k8s 服务...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E3%80%905%E6%9C%88%E3%80%91"><span class="toc-number">1.</span> <span class="toc-text">【5月】</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-31"><span class="toc-number">2.</span> <span class="toc-text">05.31</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-29-05-30"><span class="toc-number">3.</span> <span class="toc-text">05.29 &amp;&amp; 05.30</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-28"><span class="toc-number">4.</span> <span class="toc-text">05.28</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-27"><span class="toc-number">5.</span> <span class="toc-text">05.27</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-26"><span class="toc-number">6.</span> <span class="toc-text">05.26</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-25"><span class="toc-number">7.</span> <span class="toc-text">05.25</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-24"><span class="toc-number">8.</span> <span class="toc-text">05.24</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-23"><span class="toc-number">9.</span> <span class="toc-text">05.23</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-22"><span class="toc-number">10.</span> <span class="toc-text">05.22</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-21"><span class="toc-number">11.</span> <span class="toc-text">05.21</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-20"><span class="toc-number">12.</span> <span class="toc-text">05.20</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-19"><span class="toc-number">13.</span> <span class="toc-text">05.19</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-18"><span class="toc-number">14.</span> <span class="toc-text">05.18</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-17"><span class="toc-number">15.</span> <span class="toc-text">05.17</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-16"><span class="toc-number">16.</span> <span class="toc-text">05.16</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-15"><span class="toc-number">17.</span> <span class="toc-text">05.15</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-14"><span class="toc-number">18.</span> <span class="toc-text">05.14</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-13"><span class="toc-number">19.</span> <span class="toc-text">05.13</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-12"><span class="toc-number">20.</span> <span class="toc-text">05.12</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-11"><span class="toc-number">21.</span> <span class="toc-text">05.11</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-10"><span class="toc-number">22.</span> <span class="toc-text">05.10</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-09"><span class="toc-number">23.</span> <span class="toc-text">05.09</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-08"><span class="toc-number">24.</span> <span class="toc-text">05.08</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-07"><span class="toc-number">25.</span> <span class="toc-text">05.07</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-06"><span class="toc-number">26.</span> <span class="toc-text">05.06</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-05"><span class="toc-number">27.</span> <span class="toc-text">05.05</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-04"><span class="toc-number">28.</span> <span class="toc-text">05.04</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-03"><span class="toc-number">29.</span> <span class="toc-text">05.03</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-02"><span class="toc-number">30.</span> <span class="toc-text">05.02</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-01"><span class="toc-number">31.</span> <span class="toc-text">05.01</span></a></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>vue知识整理 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="一、Vue 基础 1. Vue 的基本原理当一个 Vue 实例创建时，Vue 会遍历 data 中的属性，用 Object.defineProperty（vue3.0 使用 proxy ）将它们转为 getter&#x2F;setter，并且在内部追踪相关依赖，在属性被访问和修改时通知变化。 每个组件实例都有相应的 watcher 程序实例，它会在组件渲染的过程中把属性记录为依赖，之后当依赖项的"><meta property="og:type" content="article"><meta property="og:title" content="vue知识整理"><meta property="og:url" content="https://maya1900.github.io/article/2023/vue/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="一、Vue 基础 1. Vue 的基本原理当一个 Vue 实例创建时，Vue 会遍历 data 中的属性，用 Object.defineProperty（vue3.0 使用 proxy ）将它们转为 getter&#x2F;setter，并且在内部追踪相关依赖，在属性被访问和修改时通知变化。 每个组件实例都有相应的 watcher 程序实例，它会在组件渲染的过程中把属性记录为依赖，之后当依赖项的"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png"><meta property="article:published_time" content="2023-02-16T11:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.726Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="vue"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "vue知识整理",
+  "url": "https://maya1900.github.io/article/2023/vue/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png",
+  "datePublished": "2023-02-16T11:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.726Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2023/vue/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"vue知识整理",isHighlightShrink:!1,isToc:!1,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">vue知识整理</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">vue知识整理</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2023-02-16T11:00:00.000Z" title="发表于 2023-02-16 19:00:00">2023-02-16</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.726Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/vue/">vue</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2520</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>10 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202302162008787.png"></p><p>一、Vue 基础 1. Vue 的基本原理<br>当一个 Vue 实例创建时，Vue 会遍历 data 中的属性，用 Object.defineProperty（vue3.0 使用 proxy ）将它们转为 getter&#x2F;setter，并且在内部追踪相关依赖，在属性被访问和修改时通知变化。 每个组件实例都有相应的 watcher 程序实例，它会在组件渲染的过程中把属性记录为依赖，之后当依赖项的 setter 被调用时，会通知 watcher 重新计算，从而致使它关联的组件得以更新。<br>对象内部通过 defineReactive 方法，使用 Object.defineProperty 将属性进行劫持（只会劫持已经存在的属性），数组则是通过重写数组方法来实现。当页面使用对应属性时，每个属性都拥有自己的 dep 属性，存放他所依赖的 watcher（依赖收集），当属性变化后会通知自己对应的 watcher 去更新(派发更新)。</p><pre><code>2. 双向数据绑定的原理
+    采用数据劫持结合发布者-订阅者模式的方式，通过Object.defineProperty()来劫持各个属性的setter，getter，在数据变动时发布消息给订阅者，触发相应的监听回调。主要分为以下几个步骤：
+    Observer，用来劫持并监听所有属性，如果有变动的，就通知订阅者。
+    Compile，解析模板指令，并替换模板数据，初始化视图；将模板指令对应的节点绑定对应的更新函数，初始化相应的订阅器
+    Watcher订阅者是Observer和Compile之间通信的桥梁，主要做的事情是: ①在自身实例化时往属性订阅器(dep)里面添加自己 ②自身必须有一个update()方法 ③待属性变动dep.notice()通知时，能调用自身的update()方法，并触发Compile中绑定的回调
+    MVVM作为数据绑定的入口，整合Observer、Compile和Watcher三者，通过Observer来监听自己的model数据变化，通过Compile来解析编译模板指令，最终利用Watcher搭起Observer和Compile之间的通信桥梁，达到数据变化 -&gt; 视图更新；视图交互变化(input) -&gt; 数据model变更的双向绑定效果。
+
+4. MVVM、MVC的区别
+    MVC是Model-View-Controller的简写,Model就是模型，对应后端数据，View就是视图对应用户界面，Controller就是控制器，对应页面的业务逻辑。
+    MVC的工作机制原理就是，用户操作会请求服务器路由，路由就会调用对应的控制器来处理，控制器就会获取后台数据，将结果返回给前端，进行页面渲染。
+    MVVM是Model-View-ViewModel的简写。它本质上就是MVC的改进版，M和V是一样的，ViewModel的存在目的是抽离Controller中展示的业务逻辑，其它的业务逻辑还是在控制器中，整体和MVC差不多。
+    最大的区别就是：
+        第一，MVC是单向的，而MVVM是双向的，并且是自动的，也就是数据发生变化自动同步视图，视图发生变化自动同步数据。
+        第二个，解决了 MVC 中大量的 DOM 操作使页面渲染性能降低，加载速度变慢，影响用户体验等问题。
+        第三个，在数据频繁更新的时候，采用了虚拟DOM，减少过度渲染，提高性能。
+
+
+7. slot是什么？有什么作用？
+    Vue的内容分发机制，组件内部的模板引擎使用slot元素作为承载分发内容的出口。
+    插槽slot是子组件的一个模板标签元素，而这一个标签元素是否显示，以及怎么显示是由父组件决定的。slot又分三类，默认插槽，具名插槽和作用域插槽。
+
+8. 过滤器的作用
+    过滤器是用来过滤数据的，在Vue中使用filters来过滤数据，filters不会修改数据，而是过滤数据，改变用户看到的输出（计算属性 computed ，方法 methods 都是通过修改数据来处理数据格式的输出显示）。
+
+9. 如何保存页面的当前的状态
+    状态存储在LocalStorage / SessionStorage
+    keep-alive
+
+11. v-if、v-show、v-html 的原理
+    v-if会调用addIfCondition方法，生成vnode的时候会忽略对应节点，render的时候就不会渲染；
+    v-show会生成vnode，render的时候也会渲染成真实节点，只是在render过程中会在节点的属性中修改show属性值，也就是常说的display；
+    v-html会先移除节点下的所有节点，调用html方法，通过addProp添加innerHTML属性，归根结底还是设置innerHTML为v-html的值。
+
+17. 对keep-alive的理解
+    如果需要在组件切换的时候，保存一些组件的状态防止多次渲染，就可以使用 keep-alive 组件包裹需要保存的组件。
+    keep-alive有以下三个属性：
+        include 字符串或正则表达式，只有名称匹配的组件会被匹配；
+        exclude 字符串或正则表达式，任何名称匹配的组件都不会被缓存；
+        max 数字，最多可以缓存多少组件实例。
+
+    keep-alive 具体是通过 cache 数组缓存所有组件的 vnode 实例。当 cache 内原有组件被使用时会将该组件 key 从 keys 数组中删除，然后 push 到 keys数组最后，以便清除最不常用组件。
+
+18. $nextTick 原理及作用
+    extTick 中的回调是在下次 DOM 更新循环结束之后执行的延迟回调。在修改数据之后立即使用这个方法，获取更新后的 DOM。主要思路就是采用微任务优先的方式调用异步方法去执行 nextTick 包装的方法
+
+22. Vue template 到 render 的过程
+    调用parse方法将template转化为ast（抽象语法树）
+    对静态节点做优化
+    生成代码
+
+24. 简述 mixin、extends 的覆盖逻辑
+    mixins 接收一个混入对象的数组，其中混入对象可以像正常的实例对象一样包含实例选项，这些选项会被合并到最终的选项中。Mixin 钩子按照传入顺序依次调用，并在调用组件自身的钩子之前被调用。
+    extends 主要是为了便于扩展单文件组件，接收一个对象或构造函数。
+
+25. 描述下Vue自定义指令
+    有的情况下，你仍然需要对普通 DOM 元素进行底层操作，这时候就会用到自定义指令。
+    自定义指令基本内容
+        全局定义：Vue.directive(&quot;focus&quot;,{})
+        局部定义：directives:{focus:{}}
+        钩子函数：指令定义对象提供钩子函数
+
+    使用案例
+        鼠标聚焦
+        下拉菜单
+        相对时间转换
+        滚动动画
+
+
+28. 对 React 和 Vue 的理解，它们的异同
+    相同点：
+        都将注意力集中保持在核心库
+        都有自己的构建工具
+        都使用了Virtual DOM
+        都有props的概念，允许组件间的数据传递
+        都鼓励组件化应用
+
+    不同点：
+        Vue默认支持数据双向绑定，而React一直提倡单向数据流
+        React而言，每当应用的状态被改变时，全部子组件都会重新渲染
+        vue使用模板，react使用jsx
+        vue使用监听，react使用比较引用
+        react可以通过高阶组件（HOC）来扩展，而Vue需要通过mixins来扩展。
+        有自己的构建工具和跨平台
+
+
+33. 什么是 mixin ？
+    Mixin 使我们能够为 Vue 组件编写可插拔和可重用的功能。
+    在日常的开发中，我们经常会遇到在不同的组件中经常会需要用到一些相同或者相似的代码，这些代码的功能相对独立，可以通过 Vue 的 mixin 功能抽离公共的业务逻辑，原理类似“对象的继承”，当组件初始化时会调用 mergeOptions 方法进行合并，采用策略模式针对不同的属性进行合并。当组件和混入对象含有同名选项时，这些选项将以恰当的方式进行“合并”。
+
+35. 对SSR的理解
+    SSR也就是服务端渲染，也就是将Vue在客户端把标签渲染成HTML的工作放在服务端完成，然后再把html直接返回给客户端
+    ssr可以更好地seo，首屏加载速度更快
+    更多的服务端负载，开发条件限制，只支持beforeCreate和created两个钩子
+</code></pre><p>二、生命周期<br>三、组件通信<br>四、路由 2. 路由的 hash 和 history 模式的区别<br>hash 模式的主要原理就是 window.onhashchange()事件<br>history 的 pushstate</p><p>五、Vuex<br>六、Vue 3.0 1. Vue3.0 有什么更新<br>Composition API<br>SFC Composition API 语法糖、<br>Teleport 传送门（可以将指定内容渲染到特定容器中，而不受 DOM 层级的限制）、<br>Fragments 片段、<br>Emits 选项（和 data、methods 一样）、<br>自定义渲染器、<br>SFC CSS 变量、<br>Suspense（等待异步组件时渲染一些额外内容，让应用有更好的用户体验）。。</p><pre><code>3. Vue3.0 为什么要用 proxy？
+    1、Proxy 可以直接监听对象而非属性；
+    2、Proxy 可以直接监听数组的变化；
+    3、Proxy 有多达 13 种拦截方法,不限于 apply、ownKeys、deleteProperty、has 等等是Object.defineProperty 不具备的；
+    4、Proxy 返回的是一个新对象,我们可以只操作新的对象达到目的,而 Object.defineProperty 只能遍历对象属性直接修改；
+</code></pre><p>七、虚拟 DOM</p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2023/vue/">https://maya1900.github.io/article/2023/vue/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/vue/">vue</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2023/design/" title="项目设计"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/angel-db.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">项目设计</div></div><div class="info-2"><div class="info-item-1">项目负责人的职责目标：保证项目按时、按质量的交付上线，以及上线之后的安全稳定运行。 把控需求 需求评审 提出问题 争取开发周期 技术方案设计 开发文档 评审 开发 通用逻辑 核心代码 底层开发 监督项目质量 指定规范 定期审核 代码测试 跟踪进度 每天 10 分钟早会 收集进度、风险和问题 稳定运行 把握运行状态 增加统计和监控 要让你设计一个前端统计 SDK ，你会如何设计？ 统计范围 自定义事件（pv） 性能统计 错误统计 代码结构 使用类 发送数据 img 无跨域限制 自定义事件 编写方法 性能统计 performance.timing 错误统计 error unhandlerejection app.config.errorHandler sourcemap 的作用？Sourcemap构建了处理前以及处理后的代码之间的一座桥梁，方便定位生产环境中出现  bug  的位置。 webpack 通过 devtool 来配置 sourcemap 何时用 SPA 何时用 MPA ？SPA 适用于一个综合应用。功能较多，一个页面展...</div></div></div></a><a class="pagination-related" href="/article/2023/vues-source/" title="vue源码知识点"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/baby.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">vue源码知识点</div></div><div class="info-2"><div class="info-item-1">new Vue 发生了什么？合并配置、初始化生命周期、初始化自定义事件、渲染、beforeCreate、初始化 inject、响应式 state、provide、created、mount 挂载。 从模板和数据渲染到最终的页面？new Vue → init → $mount → compile → render → vnode → patch → DOM Vue 的异步更新利用浏览器的异步任务队列实现。 数据更新后，调用 dep.notify()方法，通知 dep 里的所有 watcher 执行 update 方法，wathcer.update 将 watcher 自己放入一个 watcher 队列（全局 queue 数组）。 通过 nextTick 方法将一个刷新 watcher 队列的方法（flushSchedulerQueue 函数）放入全局的 callbacks 数组中。如果浏览器队列里没有 flushCallbacks 的函数，则执行 timeFunc 方法，将 flushCallbacks 加入异步队列 flushCallbacks 执行 callbacks 数组里的...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/202105/vue-webpack-templete/" title="手动搭建vue开发环境"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-21</div><div class="info-item-2">手动搭建vue开发环境</div></div><div class="info-2"><div class="info-item-1">前言根据面试官：自己搭建过 vue 开发环境吗？ 这么一篇文章，于是自己开始动手一遍，发生了非常多的问题，同时也意识到 webpack 的学习还不够，准备写完这个后，再来深入学习一遍 webpack。 步骤 初始化项目 配置项目功能 es6 转 es5 scss 转 css postcss 添加后缀 html-webpack-plugin 自动引入 js 配置 devServer 热更新 配置资源打包 识别.vue 文件 定义环境变量 区分生产环境&#x2F;开发环境 集成 vue-router 集成 vuex 这里主要就是照着博主的文章敲了一遍代码，整理下思路，主要写点遇到的问题。 版本webpack 最大的问题就是版本问题，插件与 webpack 版本不匹配出现的错误也是使用 webpack 最多的，没有之一，故先列出本次使用版本。 1234// 使用版本 &quot;webpack&quot;: &quot;^5.37.0&quot;, &quot;webpack-cli&quot;: &quot;^4.7.0&quot;, &quot;webpack-d...</div></div></div></a><a class="pagination-related" href="/article/2022/vue-know/" title="Vue.js最全知识点整理"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202203082052961.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-03-07</div><div class="info-item-2">Vue.js最全知识点整理</div></div><div class="info-2"><div class="info-item-1">链接：https://pan.baidu.com/s/1yAMG2YG9BNK6nTq5mOsi-Q?pwd=mpi2</div></div></div></a><a class="pagination-related" href="/article/2023/vue-virtual/" title="vue3 虚拟列表"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-05-05</div><div class="info-item-2">vue3 虚拟列表</div></div><div class="info-2"><div class="info-item-1">1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465666768697071727374757677787980818283848586878889909192939495&lt;template&gt; &lt;el-dialog v-model=&quot;isShow&quot; width=&quot;500px&quot; title=&quot;关联&quot;&gt; &lt;div class=&quot;container&quot;&gt; &lt;div class=&quot;left&quot;&gt; &lt;el-scrollbar wrap-class=&quot;list-wrapper&quot; @scroll=&quot;handleScroll($event)&quot;&gt; &lt;div cla...</div></div></div></a><a class="pagination-related" href="/article/202105/debug/" title="vue调试的三种方法"><img class="cover" src="https://z3.ax1x.com/2021/05/04/gnL9sO.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-04</div><div class="info-item-2">vue调试的三种方法</div></div><div class="info-2"><div class="info-item-1">一、console.log这个开始学就会，不演示了。重要的是需要养成这样的能力，代码出了问题，光看是看不出来问题的。 二、debugger方法 vscode安装插件，debugger for chrome; 在代码需要打断点的位置，写上debugger(如果安装eslint可能报错，这时鼠标移到代码出现小灯泡，点击选第一项忽略即可); npm run serve启动，到了断点位置浏览器会停下来; 在浏览器里使用步进开始调试。 三、vscode里断点调试 在需要的位置打断点(每行行号前面)； 2. 点击菜单栏–运行–启动调试，在弹出的框里选chrome，进入launch配置，配置好url，再次启动调试就打开一个调试窗口； 3. 操作到我们打断点的位置，就可以看到vscode代码运行停止到断点位置，然后我们再进行自己的代码调试。</div></div></div></a><a class="pagination-related" href="/article/202105/download2/" title="vue+nodejs的第二种下载方式"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-11</div><div class="info-item-2">vue+nodejs的第二种下载方式</div></div><div class="info-2"><div class="info-item-1">其实这里也没啥，就是使用了表单的下载，哈哈～ 表单提交法1234import &#123;downloadFile&#125; from &quot;../until/download&quot;; downloadB () &#123; downloadFile(&#x27;http://localhost:3000/request/download&#x27;, &#123;name: this.name&#125;) &#125; 123456789101112131415161718192021222324// download.jsimport $ from &#x27;jquery&#x27;const downloadFile = ($url, $obj) =&gt; &#123; const param = &#123; url: $url, obj: $obj &#125; if (!param.url) &#123; return &#125; const generat...</div></div></div></a><a class="pagination-related" href="/article/202105/updown/" title="vue+axios+nodejs实现简单上传下载"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/5836a17eb9e7f5c4e2974b18f79717c0.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-09</div><div class="info-item-2">vue+axios+nodejs实现简单上传下载</div></div><div class="info-2"><div class="info-item-1">上传1234&lt;div class=&quot;upload&quot;&gt; &lt;input type=&quot;file&quot; name=&quot;file&quot; @change=&quot;change&quot; /&gt; &lt;button @click=&quot;upload&quot;&gt;上传&lt;/button&gt;&lt;/div&gt; 1234567891011121314upload() &#123; let formData = new FormData(); formData.append(&quot;file&quot;, this.file); axios .post(&quot;http://localhost:3000/request/profile&quot;, formData) .then((res) =&gt; &#123; console.log(res.data); &#125;);&#125;,change(e) &#123; let file = ...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

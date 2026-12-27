@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>性能优化部分 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="CDN 1. CDN 的概念内容分发网络，通过互联网互相连接的电脑网络系统，利用最靠近每位用户的服务器，更快、更可靠地将音乐、图片、视频、应用程序及其他文件发送给用户，来提供高性能。部分组成：分发服务系统负载均衡系统运营管理系统cdn 的作用：用户内容加载更快减少服务器的负载防御 DDOS 攻击cdn 的原理：点击的 url，本地 dns 解析发现是 cdn 专用 dns 服务器，dns 系统将"><meta property="og:type" content="article"><meta property="og:title" content="性能优化部分"><meta property="og:url" content="https://maya1900.github.io/article/2023/performance/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="CDN 1. CDN 的概念内容分发网络，通过互联网互相连接的电脑网络系统，利用最靠近每位用户的服务器，更快、更可靠地将音乐、图片、视频、应用程序及其他文件发送给用户，来提供高性能。部分组成：分发服务系统负载均衡系统运营管理系统cdn 的作用：用户内容加载更快减少服务器的负载防御 DDOS 攻击cdn 的原理：点击的 url，本地 dns 解析发现是 cdn 专用 dns 服务器，dns 系统将"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png"><meta property="article:published_time" content="2023-02-11T06:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.726Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="js"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "性能优化部分",
+  "url": "https://maya1900.github.io/article/2023/performance/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png",
+  "datePublished": "2023-02-11T06:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.726Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2023/performance/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"性能优化部分",isHighlightShrink:!1,isToc:!1,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">性能优化部分</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">性能优化部分</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2023-02-11T06:00:00.000Z" title="发表于 2023-02-11 14:00:00">2023-02-11</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.726Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/js/">js</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1222</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>5 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202302111552089.png"></p><p>CDN 1. CDN 的概念<br>内容分发网络，通过互联网互相连接的电脑网络系统，利用最靠近每位用户的服务器，更快、更可靠地将音乐、图片、视频、应用程序及其他文件发送给用户，来提供高性能。<br>部分组成：<br>分发服务系统<br>负载均衡系统<br>运营管理系统<br>cdn 的作用：<br>用户内容加载更快<br>减少服务器的负载<br>防御 DDOS 攻击<br>cdn 的原理：<br>点击的 url，本地 dns 解析发现是 cdn 专用 dns 服务器，dns 系统将域名解析权交给 cName 指向的 dns 服务器<br>cdn 专用 dns 服务器将 cdn 负载均衡设备 ip 地址返回给用户<br>用户向负载均衡设备发起请求<br>全局负载均衡设备根据用户地址和内容 url，选择一台用户所属区域的区域负载均衡设备，<br>区域负载均衡设备选择一台合适的缓存服务器来提供服务，将缓存服务器 ip 返回给全局负载均衡设备<br>全局负载把服务器 ip 返回给用户<br>用户向这个缓存服务器发起请求，缓存服务器返回内容。<br>二、懒加载 3. 懒加载的实现原理<br>使用 HTML5 的 data-xxx 属性来储存图片的路径，在需要加载图片的时候，将 data-xxx 中图片的路径赋值给 src，这样就实现了图片的按需加载<br>元素顶部距离文档顶部的高度 offsetTop &lt; 浏览器滚动的过的距离 scrollTop + 浏览器可视区的高度 innerHeight 4. 懒加载与预加载的区别<br>一个是提前加载，一个是迟缓甚至不加载。懒加载对服务器前端有一定的缓解压力作用，预加载则会增加服务器前端压力。<br>预加载能够减少用户的等待时间，提高用户的体验<br>三、回流与重绘<br>回流：当渲染树中部分或者全部元素的尺寸、结构或者属性发生变化时，浏览器会重新渲染部分或者全部文档的过程就称为回流。<br>重绘：当页面中某些元素的样式发生变化，但是不会影响其在文档流中的位置时，浏览器就会对元素进行重新绘制，这个过程就是重绘。 4. documentFragment 是什么？<br>一个轻量版的 Document 使用，不是真实 DOM 树的一部分，它的变化不会触发 DOM 树的重新渲染，且不会导致性能等问题。<br>在频繁的 DOM 操作时，我们就可以将 DOM 元素插入 DocumentFragment，之后一次性的将所有的子孙节点插入文档中，提高性能<br>四、节流与防抖<br>五、图片优化 1. 如何对项目中的图片进行优化？<br>不用图片使用 css<br>使用 cdn 加载<br>小图使用 base64 格式<br>雪碧图 2. 常见的图片格式<br>png、jpg、gif、bmp、webp、svg、avif、apng<br>六、Webpack 优化 1. 如何提⾼ webpack 的打包速度<br>优化 loader：搜索范围、缓存<br>threader 多线程<br>Dllplugin 可以将特定的类库提前打包然后引入<br>代码压缩 uglify 2. 如何减少 Webpack 打包体积<br>按需加载<br>treeshaking<br>提取公共第三方库<br>cdn 加速<br>代码分割 split 4. 如何提⾼ webpack 的构建速度？<br>多入口使⽤ CommonsChunkPlugin 来提取公共代码<br>通过 externals 配置来提取常⽤库<br>利⽤ DllPlugin <br>多线程<br>提升 uglifyplugin 压缩<br>tree-shaking<br>vue 优化<br>代码层面优化<br>v-if 和 v-show 区分<br>computed 和 watch 区分<br>v-for 加 key<br>长列表优化：Ojbect.freeeze()<br>事件销毁<br>防抖节流<br>图片、路由懒加载<br>webpack 优化<br>thread-loader 多线程<br>缓存：terserPlugin，babel-load 开启缓存<br>sourcemap 优化<br>提取公共代码：splitChunks<br>使用分析工具：webpack-bundle-analyzer<br>web 技术优化<br>gzip 压缩<br>浏览器缓存<br>http2<br>cdn<br>preload(优先级高，加载必须资源)、prefetch(加载其他资源)<br>使用 chrome performance<br>首屏优化：<br>合理利用浏览器缓存：使用浏览器缓存可以减少服务器的请求次数，从而提升首屏加载速度。<br>按需加载：只加载用户需要的内容，减少不必要的资源加载，提高首屏加载速度。<br>压缩资源：对图片和 CSS、JS 进行压缩可以减少资源大小，从而提升首屏加载速度。<br>使用 CDN：使用 CDN 加速，可以减少服务器响应时间，从而提升首屏加载速度。<br>减少 HTTP 请求：尽量减少 HTTP 请求次数，从而提升首屏加载速度。<br>使用 SSR</p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2023/performance/">https://maya1900.github.io/article/2023/performance/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/js/">js</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2023/breadth/" title="知识广度"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">知识广度</div></div><div class="info-2"><div class="info-item-1">Retina 屏 1px 像素问题，如何实现 使用transform缩小 如果有 border-radius 怎么办？可以使用 box-shadow 设置box-shadow: 0 0 0 0.5px #d9d9d9 cookie 和 token 有何区别cookie是http规范的浏览器缓存，可作为本地存储，有跨域限制，可以配合session实现登录。 token自定义标准，不在本地存储，无跨域限制，可以用于jwt登录 session：用户登录后服务器根据信息生成session保存，返回浏览器sessionid，以后发送请求将sessionid存储在cookie中发送 token：用户登录，后端验证成功返回token字符串，前端获取token储存，以后访问都在header里带上这段token。 session：原理简单，可以快速封禁某个登录用户；占用服务器内存，多进程不好同步 jwt：不占服务器内存、多进程不受限制，没有跨域问题，无法快速封禁登录用户。 单点登录： 登录系统1发现未登录，跳转sso登录系统，url携带系统1的地址，用户登录成功，保存cookie，带着token...</div></div></div></a><a class="pagination-related" href="/article/2023/javascript/" title="javascript基础整理"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">javascript基础整理</div></div><div class="info-2"><div class="info-item-1">数据类型 1. JavaScript有哪些数据类型，它们的区别？ 八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。 Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。 使用 BigInt 可以安全地存储和操作大整数 数据可以分为原始数据类型和引用数据类型 栈：原始数据类型 堆：引用数据类型 堆和栈的概念存在于数据结构和操作系统内存 在数据结构中，栈中数据的存取方式为先进后出，堆是一个优先队列 在操作系统中，内存被分为栈区和堆区，栈区内存由编译器自动分配释放，堆区内存一般由开发者分配释放。 2. 数据类型检测的方式有哪些 typeof instanceof constructor Object.prototype.toSt...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/202105/number/" title="复习ES6(四)：数值的扩展"><img class="cover" src="https://z3.ax1x.com/2021/05/31/2mI0xI.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-30</div><div class="info-item-2">复习ES6(四)：数值的扩展</div></div><div class="info-2"><div class="info-item-1">二进制与八进制表示法ES6 提供了二进制和八进制数值的新的写法，分别用前缀 0b（或 0B）和 0o（或 0O）表示 120b111110111 === 503; // true0o767 === 503; // true Number.isFinite()&#x2F;Number.isNaN()Number.isFinite()用来检查一个数值是否为有限的（finite），即不是 Infinity. 如果参数类型不是数值，Number.isFinite 一律返回 false 123456Number.isFinite(15); // trueNumber.isFinite(0.8); // trueNumber.isFinite(Infinity); // falseNumber.isFinite(-Infinity); // falseNumber.isFinite(&#x27;foo&#x27;); // falseNumber.isFinite(&#x27;15&#x27;); // false Number.isNaN()用来检查一个值是否为 NaN 它们与传统的全...</div></div></div></a><a class="pagination-related" href="/article/202109/prototype/" title="跟着讶佬深入js--原型到原型链"><img class="cover" src="https://z3.ax1x.com/2021/09/12/4pKHPA.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-09-07</div><div class="info-item-2">跟着讶佬深入js--原型到原型链</div></div><div class="info-2"><div class="info-item-1">原文: https://github.com/mqyqingfeng/Blog/issues/2 prototypeprototype是函数才有的属性，每一个函数都有一个prototype属性，它指向了一个对象，这个对象是由构造函数创建出来的实例的原型。 那么什么是原型？每一个js对象在创建的时候就会关联另一个对象，这个对象就是它的原型，每一个对象都会从原型“继承”属性。 __proto__每一个js对象（除null）都具有的一个属性，它指向了该对象的原型。 1person1.__proto__ === Person.prototype // true constructor每个原型都有一个constructor属性指向原构造函数。 1Person.prototype.constructor === Person // true 原型链当读取实例的属性时，如果找不到，就会查找 与对象关联的原型中的属性，如果还找不到，就会查找原型的原型，直到找到Object对象的原型，如果还没有，则会返回null。 1Object.prototype.__proto__ === null ...</div></div></div></a><a class="pagination-related" href="/article/2023/keep-alive/" title="keep-alive理解"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/377d8c3a1e47d5760609873be26e4073.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-04-17</div><div class="info-item-2">keep-alive理解</div></div><div class="info-2"><div class="info-item-1">组件实现keep-alive 是 vue 的内置组件，用于缓存组件状态，定义在  src/core/components/keep-alive.js  中： 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465666768export default &#123; name: &#x27;keep-alive&#x27;, abstract: true, props: &#123; include: patternTypes, exclude: patternTypes, max: [String, Number], &#125;, created() &#123; this.cache = Object.create(null); this.keys = []; &#125;, destroyed() &#123; for (const ke...</div></div></div></a><a class="pagination-related" href="/article/2022/function/" title="js函数式编程"><img class="cover" src="https://gitlab.com/maya1900/pic/raw/main/img/6_7_43_3_202206060743022.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-06-05</div><div class="info-item-2">js函数式编程</div></div><div class="info-2"><div class="info-item-1">函数式编程是什么？函数式编程是一种编程范式，利用函数把运算过程封装起来，通过组合各种函数来得到结果。 编程范式：某种语言典型的编程风格或编程方式。常见的有：命令式编程、声明式编程、面向对象编程、函数式编程等。 为什么用函数式编程 减少代码重复，提高开发速度 接近自然语言，易于理解 代码解耦，方便管理 互不干扰，易于“并发编程” 函数是“一等公民”“一等公民”指的是函数和其他数据类型一样，处于平等地位。可以赋值给其他变量，也可以作为参数，传入另一个函数，或者作为函数的返回值。 纯函数相同的输入，一定产生相同的输出，并且在执行过程中，不产生副作用。 副作用：在执行函数时，除了产生返回值以外，还产生了其他附加的影响，比如修改参数或其他外部存储等。 slice 返回数组中指定的部分，是纯函数； splice 返回了新数组，但对原数组产生了影响，是不纯的函数 柯里化只传递函数一部分参数来调用它，让它返回一个函数去处理剩余的参数。 12345678910111213// 未柯里化var add1 = function (x, y, z) &#123; return x + y...</div></div></div></a><a class="pagination-related" href="/article/2023/javascript/" title="javascript基础整理"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-09</div><div class="info-item-2">javascript基础整理</div></div><div class="info-2"><div class="info-item-1">数据类型 1. JavaScript有哪些数据类型，它们的区别？ 八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。 Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。 使用 BigInt 可以安全地存储和操作大整数 数据可以分为原始数据类型和引用数据类型 栈：原始数据类型 堆：引用数据类型 堆和栈的概念存在于数据结构和操作系统内存 在数据结构中，栈中数据的存取方式为先进后出，堆是一个优先队列 在操作系统中，内存被分为栈区和堆区，栈区内存由编译器自动分配释放，堆区内存一般由开发者分配释放。 2. 数据类型检测的方式有哪些 typeof instanceof constructor Object.prototype.toSt...</div></div></div></a><a class="pagination-related" href="/article/2023/threequestion/" title="关于三道手写题求解"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/5836a17eb9e7f5c4e2974b18f79717c0.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-03-20</div><div class="info-item-2">关于三道手写题求解</div></div><div class="info-2"><div class="info-item-1">前言去一家公司面试，给了三道手写题，当时有点蒙，三道写了一道，还觉得自己是对的，回来一看发现，其实每道题需要一点技巧，简单的竟然是第三道。 1. 封装一个方法，解决数组去重：12345678910var list = [ &#123; a: 1, b: 2 &#125;, &#123; b: 2, a: 1 &#125;, &#123; a: 1, b: 2, c: &#123; a: 1, b: 2 &#125; &#125;, &#123; b: 2, a: 1, c: &#123; b: 2, a: 1 &#125; &#125;,];var newlist = [ &#123; a: 1, b: 2 &#125;, &#123; a: 1, b: 2, c: &#123; a: 1, b: 2 &#125; &#125;,]; 乍一看，数组去重，里面嵌套的是对象，但是顺序不对。当时一想数组循环，再对象循环？不对。回来才想到，需要先排序对象属性，在转化为字符串判断属性不得了吗？ 同时还要对如果值是对象还得递归。 代码： 12345678910111213141...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

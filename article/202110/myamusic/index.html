@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>myaMusic本地音乐播放器 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="myaMusic 一个基于 electron-vue 开发的音乐播放器   使用：vue+element+electron   源码地址： maya1900&#x2F;myamusic: a simple local music player. (github.com)  安装1npm i  运行1npm start  打包1npm run starting  说明 1.添加单&#x2F;多个本地"><meta property="og:type" content="article"><meta property="og:title" content="myaMusic本地音乐播放器"><meta property="og:url" content="https://maya1900.github.io/article/202110/myamusic/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="myaMusic 一个基于 electron-vue 开发的音乐播放器   使用：vue+element+electron   源码地址： maya1900&#x2F;myamusic: a simple local music player. (github.com)  安装1npm i  运行1npm start  打包1npm run starting  说明 1.添加单&#x2F;多个本地"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://z3.ax1x.com/2021/11/22/oSVcIx.png"><meta property="article:published_time" content="2021-11-20T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.723Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="项目"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://z3.ax1x.com/2021/11/22/oSVcIx.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "myaMusic本地音乐播放器",
+  "url": "https://maya1900.github.io/article/202110/myamusic/",
+  "image": "https://z3.ax1x.com/2021/11/22/oSVcIx.png",
+  "datePublished": "2021-11-20T16:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.723Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/202110/myamusic/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"myaMusic本地音乐播放器",isHighlightShrink:!1,isToc:!0,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">myaMusic本地音乐播放器</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">myaMusic本地音乐播放器</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2021-11-20T16:00:00.000Z" title="发表于 2021-11-21 00:00:00">2021-11-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.723Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E9%A1%B9%E7%9B%AE/">项目</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">941</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>4 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><h2 id="myaMusic"><a href="#myaMusic" class="headerlink" title="myaMusic"></a>myaMusic</h2><blockquote><p>一个基于 electron-vue 开发的音乐播放器</p></blockquote><blockquote><p>使用：vue+element+electron</p></blockquote><blockquote><p>源码地址： <a target="_blank" rel="noopener" href="https://github.com/maya1900/myamusic">maya1900&#x2F;myamusic: a simple local music player. (github.com)</a></p></blockquote><h2 id="安装"><a href="#安装" class="headerlink" title="安装"></a>安装</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm i</span><br></pre></td></tr></table></figure><h2 id="运行"><a href="#运行" class="headerlink" title="运行"></a>运行</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm start</span><br></pre></td></tr></table></figure><h2 id="打包"><a href="#打包" class="headerlink" title="打包"></a>打包</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm run starting</span><br></pre></td></tr></table></figure><h2 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h2><ul><li>1.添加单&#x2F;多个本地音乐，添加文件目录，删除delete；</li><li>2.播放歌曲，歌词同步(歌词lrc文件同名，放和歌曲同级目录下)，最小化到托盘；</li><li>3.列表循环、单曲循环、随机播放；</li><li>4.调整播放进度，调节音量、静音</li></ul><h2 id="遇到的问题"><a href="#遇到的问题" class="headerlink" title="遇到的问题"></a>遇到的问题</h2><h3 id="1-搭建electron项目"><a href="#1-搭建electron项目" class="headerlink" title="1. 搭建electron项目"></a>1. 搭建electron项目</h3><p>这里先创建vue项目，再使用vue-cli-plugin-electron-builder完成的，完成后直接npm run electron:serve即可直接启动应用，不用先启动vue，再启动electron。</p><h3 id="2-设置应用无边框"><a href="#2-设置应用无边框" class="headerlink" title="2. 设置应用无边框"></a>2. 设置应用无边框</h3><p>在background.js，new BrowserWindow时options里添加frame: false即可</p><h3 id="3-添加本地文件、文件夹，获取音乐内容"><a href="#3-添加本地文件、文件夹，获取音乐内容" class="headerlink" title="3. 添加本地文件、文件夹，获取音乐内容"></a>3. 添加本地文件、文件夹，获取音乐内容</h3><p>点击事件时使用渲染进程ipcRenderer调用主进程ipcMain,主进程里接收事件，打开文件选择框选择文件&#x2F;文件夹，在option里设置，回调函数为文件路径，使用jsmediatags来处理得到音乐信息；</p><h3 id="4-audio播放本地音乐"><a href="#4-audio播放本地音乐" class="headerlink" title="4. audio播放本地音乐"></a>4. audio播放本地音乐</h3><p>audio标签因为浏览器的限制，不能播放本地音频，需要在new BrowserWindow时设置webSecurity为false,或者html里给audio标签加入属性crossOrigin为true</p><h3 id="5-查找歌词、歌词同步"><a href="#5-查找歌词、歌词同步" class="headerlink" title="5. 查找歌词、歌词同步"></a>5. 查找歌词、歌词同步</h3><p>找到相同目录下相同名称的.lrc文件，使用fs模块来读取文件，再进行数据处理</p><h3 id="6-设置托盘"><a href="#6-设置托盘" class="headerlink" title="6. 设置托盘"></a>6. 设置托盘</h3><p>main.js里new Tray托盘，设置好对应事件即可</p><h3 id="7-打包失败"><a href="#7-打包失败" class="headerlink" title="7. 打包失败"></a>7. 打包失败</h3><p>里面有几个资源是下载github的比较慢，可以查看报错信息找到相应资源地址下载后放到<strong>C:\Users\Administrator\AppData\Local\electron\Cache</strong> 目录下；</p><p>不是资源问题，删掉node_modules，重新npm i；</p><p>将项目上传至github再进行打包</p><h3 id="8-打包成功应用白屏"><a href="#8-打包成功应用白屏" class="headerlink" title="8. 打包成功应用白屏"></a>8. 打包成功应用白屏</h3><p>去掉vue router下的mode: history；</p><p>检查项目里的各个路径是否正确，是否英文</p><h3 id="9-打包后图标问题"><a href="#9-打包后图标问题" class="headerlink" title="9. 打包后图标问题"></a>9. 打包后图标问题</h3><p>图标放在build&#x2F;icons目录下，不小于256x256，png&#x2F;icns&#x2F;ico,在线生成图标地址：<a target="_blank" rel="noopener" href="https://cloudconvert.com/png-to-icns">PNG to ICNS | CloudConvert</a></p><p>开发环境没问题，打包后图标消失。把图标放在publick文件目录下，使用<code>path.join(__static, &#39;favicon.ico&#39;)</code>， __static为静态目录</p><h3 id="10-打包前的配置"><a href="#10-打包前的配置" class="headerlink" title="10.  打包前的配置"></a>10. 打包前的配置</h3><p>使用这个插件配置还是在vue.config.js中进行配置(参考)：</p><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line"><span class="variable language_">module</span>.<span class="property">exports</span> = &#123;</span><br><span class="line">  <span class="attr">pluginOptions</span>: &#123;</span><br><span class="line">    <span class="attr">electronBuilder</span>: &#123;</span><br><span class="line">      <span class="attr">nodeIntegration</span>: <span class="literal">true</span>,</span><br><span class="line">      <span class="attr">builderOptions</span>: &#123;</span><br><span class="line">            <span class="string">&quot;productName&quot;</span>:<span class="string">&quot;xxxx&quot;</span>,<span class="comment">//项目名 这也是生成的exe文件的前缀名</span></span><br><span class="line">            <span class="string">&quot;appId&quot;</span>: <span class="string">&quot;xxxxx&quot;</span>,<span class="comment">//包名  </span></span><br><span class="line">            <span class="string">&quot;copyright&quot;</span>:<span class="string">&quot;xxxx&quot;</span>,<span class="comment">//版权  信息</span></span><br><span class="line">            <span class="string">&quot;compression&quot;</span>: <span class="string">&quot;store&quot;</span>, <span class="comment">// &quot;store&quot; | &quot;normal&quot;| &quot;maximum&quot; 打包压缩情况(store 相对较快)，store 39749kb, maximum 39186kb</span></span><br><span class="line">            <span class="string">&quot;directories&quot;</span>: &#123;</span><br><span class="line">                <span class="string">&quot;output&quot;</span>: <span class="string">&quot;build&quot;</span> <span class="comment">// 输出文件夹</span></span><br><span class="line">            &#125;, </span><br><span class="line">            <span class="string">&quot;asar&quot;</span>: <span class="literal">false</span>, <span class="comment">// asar打包</span></span><br><span class="line">            <span class="string">&quot;extraResources&quot;</span>:  &#123; <span class="comment">// 拷贝dll等静态文件到指定位置</span></span><br><span class="line">                <span class="string">&quot;from&quot;</span>: <span class="string">&quot;./app-update.yml&quot;</span>,</span><br><span class="line">                <span class="string">&quot;to&quot;</span>: <span class="string">&quot;./b.txt&quot;</span></span><br><span class="line">            &#125;,</span><br><span class="line">            <span class="string">&quot;win&quot;</span>: &#123;  </span><br><span class="line">                <span class="string">&quot;icon&quot;</span>: <span class="string">&quot;xxx/icon.ico&quot;</span><span class="comment">//图标路径,</span></span><br><span class="line">                <span class="string">&quot;extraResources&quot;</span>:  &#123; <span class="comment">// 拷贝dll等静态文件到指定位置(用于某个系统配置)</span></span><br><span class="line">                    <span class="string">&quot;from&quot;</span>: <span class="string">&quot;./app-update.yml&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;to&quot;</span>: <span class="string">&quot;./b.txt&quot;</span></span><br><span class="line">                &#125;</span><br><span class="line">            &#125;,</span><br><span class="line">            <span class="string">&quot;nsis&quot;</span>: &#123;</span><br><span class="line">                <span class="string">&quot;oneClick&quot;</span>: <span class="literal">false</span>, <span class="comment">// 一键安装</span></span><br><span class="line">                <span class="string">&quot;guid&quot;</span>: <span class="string">&quot;xxxx&quot;</span>, <span class="comment">//注册表名字，不推荐修改</span></span><br><span class="line">                <span class="string">&quot;perMachine&quot;</span>: <span class="literal">true</span>, <span class="comment">// 是否开启安装时权限限制（此电脑或当前用户）</span></span><br><span class="line">                <span class="string">&quot;allowElevation&quot;</span>: <span class="literal">true</span>, <span class="comment">// 允许请求提升。 如果为false，则用户必须使用提升的权限重新启动安装程序。</span></span><br><span class="line">                <span class="string">&quot;allowToChangeInstallationDirectory&quot;</span>: <span class="literal">true</span>, <span class="comment">// 允许修改安装目录</span></span><br><span class="line">                <span class="string">&quot;installerIcon&quot;</span>: <span class="string">&quot;./build/icons/aaa.ico&quot;</span>, <span class="comment">// 安装图标</span></span><br><span class="line">                <span class="string">&quot;uninstallerIcon&quot;</span>: <span class="string">&quot;./build/icons/bbb.ico&quot;</span>, <span class="comment">//卸载图标</span></span><br><span class="line">                <span class="string">&quot;installerHeaderIcon&quot;</span>: <span class="string">&quot;./build/icons/aaa.ico&quot;</span>, <span class="comment">// 安装时头部图标</span></span><br><span class="line">                <span class="string">&quot;createDesktopShortcut&quot;</span>: <span class="literal">true</span>, <span class="comment">// 创建桌面图标</span></span><br><span class="line">                <span class="string">&quot;createStartMenuShortcut&quot;</span>: <span class="literal">true</span>, <span class="comment">// 创建开始菜单图标</span></span><br><span class="line">                <span class="string">&quot;shortcutName&quot;</span>: <span class="string">&quot;xxxx&quot;</span> <span class="comment">// 图标名称</span></span><br><span class="line">            &#125;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure><h2 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h2><p>查了很多资料，如没有添加您的参考链接，请及时联系我~~</p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/202110/myamusic/">https://maya1900.github.io/article/202110/myamusic/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E9%A1%B9%E7%9B%AE/">项目</a></div><div class="post-share"><div class="social-share" data-image="https://z3.ax1x.com/2021/11/22/oSVcIx.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/202112/ideaactive/" title="idea2021.3激活教程"><img class="cover" src="https://s4.ax1x.com/2021/12/29/TgxpGV.jpg" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">idea2021.3激活教程</div></div><div class="info-2"><div class="info-item-1">idea2021.3激活教程无需激活码，激活至5000年！！ 插件地址： 链接：https://pan.baidu.com/s/1c-BaKu6W-cFxv_2rtMet8g提取码：3xc7 简单： 登录Jetbrains账号，点击试用 设置– 编辑自定义VM选项 完成！ 详细： 登录Jetbrains账号，点击试用 设置– 编辑自定义VM选项(Edit Custom VM Options…) 1-javaagent:D:\\Program Files\\JetBrains\\IntelliJ IDEA 2021.3\\ja-netfilter\\ja-netfilter.jar 编写janf_config.txt,放在ja-netfilter的同级目录 12345678910[DNS]EQUAL,jetbrains.com[URL]PREFIX,https://account.jetbrains.com/lservice/rpc/validateKey.action[MyMap]EQUAL,licenseeName-&gt;zhileEQUAL,gracePeriod...</div></div></div></a><a class="pagination-related" href="/article/202110/project/" title="项目的一些重难点"><img class="cover" src="https://z3.ax1x.com/2021/09/12/4pMp5j.jpg" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">项目的一些重难点</div></div><div class="info-2"><div class="info-item-1">前言3 月进入公司，现在 10 月中了，很快呀，期间做了两个项目，记录下工作上的重难点，以免忘记。 项目一： 重点 项目搭建，axios 封装，权限 与后台接口请求，请求类型，get&#x2F;post&#x2F;put&#x2F;delete，数据类型，query&#x2F;body 请求体，编码类型，x-www-form-urlencoded&#x2F;json 前台部署，jenkins 的使用，docker&#x2F;k8s 的了解 jsplumb 的使用，可视化流程图 jquery-ui 拖拽 画布滚动、放大缩小，小地图导航，通过定位的方式不去控制画布大小 参数自动提示 codemirror d3.js 滚动缩放 vuex 数据的持久化存储 sessionStorage 一个插件 echarts 的使用，统计流程状态数量 难点 手写树结构文件夹分类 组件自己调用自己 切割组件，在一个组件上的操作影响另一个上的内容 通过连线传递参数 线上的文字及样式 connect.getOverlay(id).setLabel(str) connect._jsplumb.overlay...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/202112/todolist-react/" title="React-hook练手小项目--待办事件"><img class="cover" src="https://s4.ax1x.com/2021/12/29/TgxOSK.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-12-28</div><div class="info-item-2">React-hook练手小项目--待办事件</div></div><div class="info-2"><div class="info-item-1">React-hook练手小项目–待办事件一、学到了什么？ 写代码前的规划 useState()&#x2F;useRef()&#x2F;useCallback()&#x2F;useEffect()的使用 父子组件传值 自定义组件双标签的写法 使用useEffect()的先后顺序 条件渲染 二、具体写法 写代码前考虑可以分为几个模块，分个组件，组件之间的关系，如何排版 useState 12// 定义变量，改变变量的方法，初始值const [todoList, setTodoList] = useState([]) useRef 12345// 定义const inputRef = useRef();&lt;input ref=&#123;inputRef&#125; type=&quot;text&quot;&gt;&lt;/input&gt;// 获取值inputRef.current.value useEffect 12345// 在页面加载完成的时候以及数据更新的时候,触发执行// 第二个参数，当依赖变化的时候执行useEffect(() =&gt; &#123; ...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#myaMusic"><span class="toc-number">1.</span> <span class="toc-text">myaMusic</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-number">2.</span> <span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C"><span class="toc-number">3.</span> <span class="toc-text">运行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%93%E5%8C%85"><span class="toc-number">4.</span> <span class="toc-text">打包</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%B4%E6%98%8E"><span class="toc-number">5.</span> <span class="toc-text">说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">6.</span> <span class="toc-text">遇到的问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%90%AD%E5%BB%BAelectron%E9%A1%B9%E7%9B%AE"><span class="toc-number">6.1.</span> <span class="toc-text">1. 搭建electron项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%AE%BE%E7%BD%AE%E5%BA%94%E7%94%A8%E6%97%A0%E8%BE%B9%E6%A1%86"><span class="toc-number">6.2.</span> <span class="toc-text">2. 设置应用无边框</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%B7%BB%E5%8A%A0%E6%9C%AC%E5%9C%B0%E6%96%87%E4%BB%B6%E3%80%81%E6%96%87%E4%BB%B6%E5%A4%B9%EF%BC%8C%E8%8E%B7%E5%8F%96%E9%9F%B3%E4%B9%90%E5%86%85%E5%AE%B9"><span class="toc-number">6.3.</span> <span class="toc-text">3. 添加本地文件、文件夹，获取音乐内容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-audio%E6%92%AD%E6%94%BE%E6%9C%AC%E5%9C%B0%E9%9F%B3%E4%B9%90"><span class="toc-number">6.4.</span> <span class="toc-text">4. audio播放本地音乐</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%9F%A5%E6%89%BE%E6%AD%8C%E8%AF%8D%E3%80%81%E6%AD%8C%E8%AF%8D%E5%90%8C%E6%AD%A5"><span class="toc-number">6.5.</span> <span class="toc-text">5. 查找歌词、歌词同步</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E8%AE%BE%E7%BD%AE%E6%89%98%E7%9B%98"><span class="toc-number">6.6.</span> <span class="toc-text">6. 设置托盘</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-%E6%89%93%E5%8C%85%E5%A4%B1%E8%B4%A5"><span class="toc-number">6.7.</span> <span class="toc-text">7. 打包失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-%E6%89%93%E5%8C%85%E6%88%90%E5%8A%9F%E5%BA%94%E7%94%A8%E7%99%BD%E5%B1%8F"><span class="toc-number">6.8.</span> <span class="toc-text">8. 打包成功应用白屏</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-%E6%89%93%E5%8C%85%E5%90%8E%E5%9B%BE%E6%A0%87%E9%97%AE%E9%A2%98"><span class="toc-number">6.9.</span> <span class="toc-text">9. 打包后图标问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-%E6%89%93%E5%8C%85%E5%89%8D%E7%9A%84%E9%85%8D%E7%BD%AE"><span class="toc-number">6.10.</span> <span class="toc-text">10. 打包前的配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E5%90%8E"><span class="toc-number">7.</span> <span class="toc-text">最后</span></a></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

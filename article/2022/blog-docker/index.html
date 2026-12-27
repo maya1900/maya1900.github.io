@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>hexo博客使用docker自动化部署阿里云 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="起因接上一篇hexo 博客 docker 部署阿里云的一点心得 之后，第二次上传文章的时候发现，从 dockerhub 仓库拉取自己的镜像非常慢，而且基本都是 timeout 拉不下来，尝试改镜像源什么的没啥效果。 在修改镜像源的过程中发现了阿里云容器镜像服务，发现它个人版还是免费的，经测试，拉取镜像速度很快，于是就用上了它。 又想到，每次发文章都要 push 代码，然后登陆 ecs 再用 doc"><meta property="og:type" content="article"><meta property="og:title" content="hexo博客使用docker自动化部署阿里云"><meta property="og:url" content="https://maya1900.github.io/article/2022/blog-docker/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="起因接上一篇hexo 博客 docker 部署阿里云的一点心得 之后，第二次上传文章的时候发现，从 dockerhub 仓库拉取自己的镜像非常慢，而且基本都是 timeout 拉不下来，尝试改镜像源什么的没啥效果。 在修改镜像源的过程中发现了阿里云容器镜像服务，发现它个人版还是免费的，经测试，拉取镜像速度很快，于是就用上了它。 又想到，每次发文章都要 push 代码，然后登陆 ecs 再用 doc"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202208052205279.jpeg"><meta property="article:published_time" content="2022-08-05T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.723Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="docker"><meta property="article:tag" content="运维"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202208052205279.jpeg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "hexo博客使用docker自动化部署阿里云",
+  "url": "https://maya1900.github.io/article/2022/blog-docker/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202208052205279.jpeg",
+  "datePublished": "2022-08-05T16:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.723Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2022/blog-docker/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"hexo博客使用docker自动化部署阿里云",isHighlightShrink:!1,isToc:!0,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">hexo博客使用docker自动化部署阿里云</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">hexo博客使用docker自动化部署阿里云</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-08-05T16:00:00.000Z" title="发表于 2022-08-06 00:00:00">2022-08-06</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.723Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%BF%90%E7%BB%B4/">运维</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1369</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>6 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="起因"><a href="#起因" class="headerlink" title="起因"></a>起因</h1><p>接上一篇<a target="_blank" rel="noopener" href="https://www.maya1900.top/article/2022/docker-blog/">hexo 博客 docker 部署阿里云的一点心得</a> 之后，第二次上传文章的时候发现，从 dockerhub 仓库拉取自己的镜像非常慢，而且基本都是 timeout 拉不下来，尝试改镜像源什么的没啥效果。</p><p>在修改镜像源的过程中发现了阿里云容器镜像服务，发现它个人版还是免费的，经测试，拉取镜像速度很快，于是就用上了它。</p><p>又想到，每次发文章都要 push 代码，然后登陆 ecs 再用 docker pull 下来，然后再 run 起来…….是不是太麻烦了，是不是可以一步到位，只要 push 完代码就行了，其他的交给 git action。</p><p>自己在本地登录 ecs 是需要输入密码的，在 gitaction 上是通过脚本执行，怎么做呢？在网上找了后发现也有教程案例，那就是使用 ssh 密钥来登陆 ecs，然后执行登陆后的操作。</p><h1 id="思路"><a href="#思路" class="headerlink" title="思路"></a>思路</h1><ol><li>push 代码</li><li>触发 git action</li><li>使用阿里云容器镜像服务保存镜像</li><li>使用 ssh 远程登录 ecs，从阿里云的镜像上 pull 镜像，然后 run</li></ol><h1 id="过程"><a href="#过程" class="headerlink" title="过程"></a>过程</h1><h2 id="一、使用阿里云容器镜像服务"><a href="#一、使用阿里云容器镜像服务" class="headerlink" title="一、使用阿里云容器镜像服务"></a>一、使用阿里云容器镜像服务</h2><p>登陆阿里云，搜索容器镜像服务，创建一个个人版镜像仓库，记住命名空间和仓库名称，选择类型时选择公开。</p><p>仓库管理–访问凭证设置一个固定密码。</p><p>至此，这里需要用到：</p><ul><li>容器镜像用户名（阿里账户全名）</li><li>容器镜像密码（设置好的固定密码）</li><li>个人镜像的命名空间</li><li>镜像仓库名称</li></ul><h2 id="二、在-ecs-上建立-ssh-密钥"><a href="#二、在-ecs-上建立-ssh-密钥" class="headerlink" title="二、在 ecs 上建立 ssh 密钥"></a>二、在 ecs 上建立 ssh 密钥</h2><p>登陆可以使用密码登陆，也可以使用 ssh 密钥登陆，为了安全，使用 ssh 密钥。</p><ol><li>登陆 ecs，执行<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mkdir -p ~/.ssh &amp;&amp; cd ~/.ssh</span><br><span class="line">ssh-keygen -t rsa</span><br></pre></td></tr></table></figure></li><li>执行命令，一路回车，得到 id_rsa 和 id_rsa.pub，其中 id_rsa 是私钥，id_rsa.pub 是公钥</li><li>在服务器上安装公钥，设置好权限：<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">cat id_rsa.pub &gt;&gt; authorized_keys</span><br><span class="line">chmod 600 authorized_keys</span><br><span class="line">chmod 700 ~/.ssh</span><br></pre></td></tr></table></figure></li><li>设置 ssh，打开密钥登陆：<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">编辑 /etc/ssh/sshd_config 文件,进行如下设置</span></span><br><span class="line">RSAAuthentication yes</span><br><span class="line">PubkeyAuthentication yes</span><br></pre></td></tr></table></figure></li></ol><p>后面两步验证即可，后面也是查了才知道，默认情况下都是正确的。</p><p>查看私钥文件，复制备用。</p><h2 id="三、配置-git-secrets"><a href="#三、配置-git-secrets" class="headerlink" title="三、配置 git secrets"></a>三、配置 git secrets</h2><p>在 github 上打开项目目录，Settings -&gt; Secrets -&gt; actions，添加好需要用到的参数：</p><ul><li>REGISTRY_USERNAME ：镜像仓库用户名</li><li>REGISTRY_PASSWORD：镜像仓库密码</li><li>SERVER_HOST：服务器地址</li><li>SERVER_USER：服务器用户名</li><li>SERVER_TOKEN：ssh 私钥</li></ul><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/20220805215339.png"></p><h2 id="四、编写-git-actions"><a href="#四、编写-git-actions" class="headerlink" title="四、编写 git actions"></a>四、编写 git actions</h2><p>actions 中新建一个 action 动作，选择 nodejs 模版，然后编写内容：</p><figure class="highlight yml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># deploy.yml</span></span><br><span class="line"><span class="attr">name:</span> <span class="string">deploy</span> <span class="string">blog</span> <span class="string">to</span> <span class="string">dockerhub</span></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">branches:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">hexo</span> <span class="comment"># 上传到此分支触发</span></span><br><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">build:</span></span><br><span class="line">    <span class="attr">runs-on:</span> <span class="string">ubuntu-latest</span></span><br><span class="line">    <span class="attr">steps:</span></span><br><span class="line">      <span class="comment"># 检查代码</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Checkout</span> <span class="comment"># 将仓库内master分支的内容下载到工作目录</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">actions/checkout@v2</span> <span class="comment"># 脚本来自 https://github.com/actions/checkout</span></span><br><span class="line">      <span class="comment"># 发布</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Login</span> <span class="string">to</span> <span class="string">Aliyun</span> <span class="string">Container</span> <span class="string">Registry</span> <span class="string">(ACR)</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">aliyun/acr-login@v1</span> <span class="comment"># 使用阿里云镜像服务action</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">login-server:</span> <span class="string">registry.cn-shenzhen.aliyuncs.com</span> <span class="comment"># 务必正确填写镜像容器服务的登录地址</span></span><br><span class="line">          <span class="attr">region-id:</span> <span class="string">cn-shenzhen</span> <span class="comment"># 务必正确填写镜像容器服务的登录地址</span></span><br><span class="line">          <span class="attr">username:</span> <span class="string">&#x27;$&#123;&#123; secrets.REGISTRY_USERNAME &#125;&#125;&#x27;</span> <span class="comment"># 引用GitHub repo设置的镜像容器服务用户名</span></span><br><span class="line">          <span class="attr">password:</span> <span class="string">&#x27;$&#123;&#123; secrets.REGISTRY_PASSWORD &#125;&#125;&#x27;</span> <span class="comment"># 引用GitHub repo设置的镜像容器服务密码</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Build</span> <span class="string">and</span> <span class="string">Push</span> <span class="string">Docker</span> <span class="string">Image</span></span><br><span class="line">        <span class="attr">env:</span></span><br><span class="line">          <span class="attr">app_name:</span> <span class="string">&#x27;my-blog&#x27;</span></span><br><span class="line">          <span class="attr">app_space:</span> <span class="string">&#x27;maya1900&#x27;</span></span><br><span class="line">          <span class="attr">app_url:</span> <span class="string">&#x27;registry.cn-shenzhen.aliyuncs.com&#x27;</span></span><br><span class="line">        <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">          docker build -t $app_url/$app_space/$app_name:latest .</span></span><br><span class="line"><span class="string">          docker push $app_url/$app_space/$app_name:latest</span></span><br><span class="line"><span class="string"></span>      <span class="comment"># 部署</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Login</span> <span class="string">aliEcs</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">appleboy/ssh-action@master</span></span><br><span class="line">        <span class="attr">env:</span></span><br><span class="line">          <span class="attr">app_name:</span> <span class="string">&#x27;my-blog&#x27;</span></span><br><span class="line">          <span class="attr">app_space:</span> <span class="string">&#x27;maya1900&#x27;</span></span><br><span class="line">          <span class="attr">app_url:</span> <span class="string">&#x27;registry.cn-shenzhen.aliyuncs.com&#x27;</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">host:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_HOST</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">username:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_USER</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">key:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_TOKEN</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">port:</span> <span class="number">22</span></span><br><span class="line">          <span class="attr">script:</span> <span class="string">|-</span></span><br><span class="line"><span class="string">            app_name=&quot;my-blog&quot;</span></span><br><span class="line"><span class="string">            app_space=&quot;maya1900&quot;</span></span><br><span class="line"><span class="string">            if test -n &quot;$(docker ps -a |grep $app_name)&quot;; then</span></span><br><span class="line"><span class="string">              echo &quot;停止并且删除容器和上版本镜像&quot;</span></span><br><span class="line"><span class="string">              docker stop $app_name</span></span><br><span class="line"><span class="string">              docker rm $app_name</span></span><br><span class="line"><span class="string">              docker rmi registry.cn-shenzhen.aliyuncs.com/$app_space/$app_name:latest</span></span><br><span class="line"><span class="string">            else</span></span><br><span class="line"><span class="string">              echo &quot;未检查到$app_name容器运行&quot;</span></span><br><span class="line"><span class="string">            fi</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">            echo &quot;获取最新的镜像&quot;</span></span><br><span class="line"><span class="string">            docker pull registry.cn-shenzhen.aliyuncs.com/$app_space/$app_name:latest</span></span><br><span class="line"><span class="string">            echo &quot;启动服务&quot;</span></span><br><span class="line"><span class="string">            docker run --name $app_name -p 8082:80 -d registry.cn-shenzhen.aliyuncs.com/$app_space/$app_name:latest</span></span><br></pre></td></tr></table></figure><p>保存后，action 就应该第一次启动了（当然我试了 n 次才成功…）。</p><p>以后 push 完代码就可以等代码部署到网站了。（里面使用到的 docker 命令与上一篇文章有关，有兴趣可自行查看）</p><h1 id="遇到的坑："><a href="#遇到的坑：" class="headerlink" title="遇到的坑："></a>遇到的坑：</h1><ol><li>镜像推到阿里云上，拉取不下来？<ol><li>把仓库设置为公开</li><li>拉取路径有问题，先在本地尝试</li></ol></li><li>使用了阿里镜像服务，执行时还在 dockerhub 上拉取？<ol><li>因为上一篇中使用了 docker-compose，pull 完后就 docker-compose up，执行 docker-compose 里的指令，这里其实设置 images 时使用阿里镜像的地址，一样使用 docker-compose，为了直接使用脚本，就不另外建文件了</li></ol></li><li>linux 使用变量总是出错？<ol><li>在给镜像地址一个变量时(这里是 registry.cn-shenzhen.aliyuncs.com)，总是出错，执行 app_url&#x3D;”registry.cn-shenzhen.aliyuncs.com”才发现这条出错，于是把它直接写死里面了。。</li></ol></li></ol><h1 id="发现还需要学的："><a href="#发现还需要学的：" class="headerlink" title="发现还需要学的："></a>发现还需要学的：</h1><ul><li>linux 操作学习</li><li>脚本语言学习</li></ul><p>最后，感谢前辈们的无私分享，谢谢。</p><h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><ol><li><a target="_blank" rel="noopener" href="https://blog.csdn.net/BulletTech2021/article/details/121444287">使用 GitHub Action 自动构建和推送 Docker 镜像_BulletTech2021 的博客-CSDN 博客_github 自动构建 docker</a></li><li><a target="_blank" rel="noopener" href="https://juejin.cn/post/6996096550468321294">Java 项目基于 github actions、dockerhub、aliyunECS 构建 CICD 流水线 - 掘金 (juejin.cn)</a></li><li><a target="_blank" rel="noopener" href="https://frostming.com/2020/04-26/github-actions-deploy/">使用 GitHub Actions 实现博客自动化部署 | Frost’s Blog (frostming.com)</a></li></ol></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2022/blog-docker/">https://maya1900.github.io/article/2022/blog-docker/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/docker/">docker</a><a class="post-meta__tags" href="/tags/%E8%BF%90%E7%BB%B4/">运维</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202208052205279.jpeg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2022/ts/" title="typescript类型体操"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202205050819751.gif" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">typescript类型体操</div></div><div class="info-2"><div class="info-item-1">https://splendid-attraction-545.notion.site/ts-6e501c4a33b0402e8b910f856c394e3f whyTypeScript 给 JavaScript 增加了一套类型系统，但并没有改变 JS 的语法，只是做了扩展，是 JavaScript 的超集。 这套类型系统支持泛型，也就是类型参数，有了一些灵活性。而且又进一步支持了对类型参数的各种处理，也就是类型编程，灵活性进一步增强。 对传入的类型参数（泛型）做各种逻辑运算，产生新的类型，这就是类型编程。 现在 TS 的类型系统是图灵完备的，JS 可以写的逻辑，用 TS 类型都可以写。 但是很多类型编程的逻辑写起来比较复杂，因此被戏称为类型体操。 一段代码 类型运算条件：extends ?:推导：infer联合：|交叉：&amp;映射类型套路：模式匹配做提取Typescript 类型的模式匹配是通过 extends 对类型参数做匹配，结果保存到通过 infer 声明的局部类型变量里，如果匹配就能从该局部变量里拿到提取出的类型。 123456type GetValueType&...</div></div></div></a><a class="pagination-related" href="/article/2022/docker/" title="docker学习"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/neko.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">docker学习</div></div><div class="info-2"><div class="info-item-1">了解 Docker 的核心组成四大组成对象镜像 ( Image )、容器 ( Container )、网络 ( Network )、数据卷 ( Volume ) 镜像镜像，可以理解为一个只读的文件包，其中包含了虚拟环境运行最原始文件系统的内容。 容器在容器技术中，容器就是用来隔离虚拟环境的基础设施，而在 Docker 里，它也被引申为隔离出来的虚拟环境。 网络数据卷理解为文件系统 Docker Enginedocker 最核心的软件，用来实现 docker 容器化。 docker daemon 和 docker CLI提供了 docker 的核心服务 提供了 Restful API 功能 在 Windows 和 Mac 中使用 Docker启动 Docker打开 docker desktop，会自动启动 docker 服务。 镜像与容器查看镜像docker images,列出本地 Docker 中的所有镜像 从镜像仓库获得镜像镜像仓库Docker 里集中存放镜像的一个概念，也就是镜像仓库。 获取镜像docker pull xxx，e.g. docker pull ubuntu...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/2022/docker/" title="docker学习"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/neko.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-30</div><div class="info-item-2">docker学习</div></div><div class="info-2"><div class="info-item-1">了解 Docker 的核心组成四大组成对象镜像 ( Image )、容器 ( Container )、网络 ( Network )、数据卷 ( Volume ) 镜像镜像，可以理解为一个只读的文件包，其中包含了虚拟环境运行最原始文件系统的内容。 容器在容器技术中，容器就是用来隔离虚拟环境的基础设施，而在 Docker 里，它也被引申为隔离出来的虚拟环境。 网络数据卷理解为文件系统 Docker Enginedocker 最核心的软件，用来实现 docker 容器化。 docker daemon 和 docker CLI提供了 docker 的核心服务 提供了 Restful API 功能 在 Windows 和 Mac 中使用 Docker启动 Docker打开 docker desktop，会自动启动 docker 服务。 镜像与容器查看镜像docker images,列出本地 Docker 中的所有镜像 从镜像仓库获得镜像镜像仓库Docker 里集中存放镜像的一个概念，也就是镜像仓库。 获取镜像docker pull xxx，e.g. docker pull ubuntu...</div></div></div></a><a class="pagination-related" href="/article/2022/docker-blog/" title="hexo博客docker部署阿里云的一点心得"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/neko.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-30</div><div class="info-item-2">hexo博客docker部署阿里云的一点心得</div></div><div class="info-2"><div class="info-item-1">初衷：自己的博客证书一直有问题，不管是宝塔里申请的 Let‘s encrypt，还是阿里云的免费证书，于是想到部署上 nginx 配置，再用 docker，多网站方便管理，就当学习了。 思路： push 代码到 git 触发 action 动作，docker build 镜像到 docker hub； 配置好 nginx，多域名分发； 在阿里云上 pull 镜像，然后 run。 使用：hexo、git actions、docker&#x2F;docker-compose、docker hub、nginx、阿里云 过程：1. docker 部分： 代码根目录写好 Dockerfile； 1234567891011121314151617181920212223242526272829303132333435363738# node环境镜像FROM node:latest AS build-env# 创建hexo-blog文件夹且设置成工作文件夹RUN mkdir -p /usr/src/hexo-blogWORKDIR /usr/src/hexo-blog# 复制当前文件夹下面...</div></div></div></a><a class="pagination-related" href="/article/2023/ssh/" title="mac升级系统后ssh登录服务器问题"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-11-19</div><div class="info-item-2">mac升级系统后ssh登录服务器问题</div></div><div class="info-2"><div class="info-item-1">问题复现：1ssh root@ip 提示： 1ssh_exchange_identification: Connection closed by remote host 问题排查：1ssh -v root@password 提示： 1234kex_exchange_identification: Connection closed by remote host...debug1: Authenticator provider $SSH_SK_PROVIDER did not resolve; disabling 问题原因：Mac os Ventura 13.0 升级了 ssh 到 9.0，ssl 到 3.3.6,而服务器上的 sshd 还是老版本；服务器上的老版本 ssh 和 ssl 无法和 mac 上的新版本 ssh 和 ssl 交互，新版本 ssh 加密算法有更改；需要在 mac 上添加一些兼容老版本的参数。 问题解决：12345678sudo vim /etc/ssh/ssh_config写入以下内容Host * SendEnv LANG LC_* #添...</div></div></div></a><a class="pagination-related" href="/article/202105/docker-k8s/" title="docker与k8s的基本介绍"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-05</div><div class="info-item-2">docker与k8s的基本介绍</div></div><div class="info-2"><div class="info-item-1">一、Docker1. 什么是dockerDocker是一个开源的引擎，可以轻松地为任何应用创建一个轻量级的、 可移植的、自给自足的容器。这里需要注意，Docker本身并不是容器，它是创建容器的工具，是应用容器引擎。 2. 为什么使用docker 更快的将会和部署 更高效的虚拟化 更轻松的迁移和扩展 更简单的管理 对比传统虚拟机的更大的优势：启动秒级&#x2F;硬盘使用MB&#x2F;性能好&#x2F;单机支持上千个容器 3. docker三大核心概念3.1 镜像(Image)镜像，从认识上简单的来说，就是面向对象中的类，相当于一个模板。从本质上来说，镜像相当于一个文件系统。Docker 镜像是一个特殊的文件系统，除了提供容器运行时所需的程序、库、资源、配置等文件外，还包含了一些为运行时准备的一些配置参数（如匿名卷、环境变量、用户等）。镜像不包含任何动态数据，其内容在构建之后也不会被改变。 3.2 容器(Container)容器，从认识上来说，就是类创建的实例，就是依据镜像这个模板创建出来的实体。容器的实质是进程，但与直接在宿主执行的进程不同，容器进程运行于属于自己的独立的命名空...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%B5%B7%E5%9B%A0"><span class="toc-number">1.</span> <span class="toc-text">起因</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%80%9D%E8%B7%AF"><span class="toc-number">2.</span> <span class="toc-text">思路</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%87%E7%A8%8B"><span class="toc-number">3.</span> <span class="toc-text">过程</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E4%BD%BF%E7%94%A8%E9%98%BF%E9%87%8C%E4%BA%91%E5%AE%B9%E5%99%A8%E9%95%9C%E5%83%8F%E6%9C%8D%E5%8A%A1"><span class="toc-number">3.1.</span> <span class="toc-text">一、使用阿里云容器镜像服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%9C%A8-ecs-%E4%B8%8A%E5%BB%BA%E7%AB%8B-ssh-%E5%AF%86%E9%92%A5"><span class="toc-number">3.2.</span> <span class="toc-text">二、在 ecs 上建立 ssh 密钥</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E9%85%8D%E7%BD%AE-git-secrets"><span class="toc-number">3.3.</span> <span class="toc-text">三、配置 git secrets</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E7%BC%96%E5%86%99-git-actions"><span class="toc-number">3.4.</span> <span class="toc-text">四、编写 git actions</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%87%E5%88%B0%E7%9A%84%E5%9D%91%EF%BC%9A"><span class="toc-number">4.</span> <span class="toc-text">遇到的坑：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%91%E7%8E%B0%E8%BF%98%E9%9C%80%E8%A6%81%E5%AD%A6%E7%9A%84%EF%BC%9A"><span class="toc-number">5.</span> <span class="toc-text">发现还需要学的：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-number">6.</span> <span class="toc-text">参考</span></a></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

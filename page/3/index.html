@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>曲度小屋 - 前端学习记录</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="仰望星空的人，不应该被嘲笑。"><meta property="og:type" content="website"><meta property="og:title" content="曲度小屋"><meta property="og:url" content="https://maya1900.github.io/page/3/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="仰望星空的人，不应该被嘲笑。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://maya1900.github.io/img/avatar.jpg"><meta property="article:author" content="马阳"><meta property="article:tag" content="前端，vue，react, element-ui, javascript"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://maya1900.github.io/img/avatar.jpg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/page/3/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"曲度小屋",isHighlightShrink:!1,isToc:!1,pageType:"home"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">曲度小屋</h1></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="post_cover left"><a href="/article/2023/react/" title="react知识学习"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/team-lily-bug.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="react知识学习"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/react/" title="react知识学习">react知识学习</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-13T08:00:00.000Z" title="发表于 2023-02-13 16:00:00">2023-02-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/react/">react</a></span></div><div class="content">一、组件基础 1. React 事件机制 点我 React并不是将click事件绑定到了div的真实DOM上，而是在document处监听了所有的事件，当事件发生并且冒泡到document处的时候，React将事件内容封装并交由真正的处理函数运行。这样的方式不仅仅减少了内存的消耗，还能在组件挂载销毁时统一订阅和移除事件。 冒泡到document上的事件也不是原生的浏览器事件，而是由react自己实现的合成事件（SyntheticEvent）。因此如果不想要是事件冒泡的话应该调用event.preventDefault()方法，而不是调用event.stopPropgation()方法。 事件的执行顺序为原生事件先执行，合成事件后执行。如果原生事件阻止冒泡，可能会导致合成事件不执行，因为需要冒泡到document 上合成事件才会执行。 2. React的事件和普通的HTML事件有什么不同？ react命名事件小驼峰 事件处理react是函数 react阻止事件必须调用pr...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/2023/breadth/" title="知识广度"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="知识广度"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/breadth/" title="知识广度">知识广度</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-13T06:00:00.000Z" title="发表于 2023-02-13 14:00:00">2023-02-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">Retina 屏 1px 像素问题，如何实现 使用transform缩小 如果有 border-radius 怎么办？可以使用 box-shadow 设置box-shadow: 0 0 0 0.5px #d9d9d9 cookie 和 token 有何区别cookie是http规范的浏览器缓存，可作为本地存储，有跨域限制，可以配合session实现登录。 token自定义标准，不在本地存储，无跨域限制，可以用于jwt登录 session：用户登录后服务器根据信息生成session保存，返回浏览器sessionid，以后发送请求将sessionid存储在cookie中发送 token：用户登录，后端验证成功返回token字符串，前端获取token储存，以后访问都在header里带上这段token。 session：原理简单，可以快速封禁某个登录用户；占用服务器内存，多进程不好同步 jwt：不占服务器内存、多进程不受限制，没有跨域问题，无法快速封禁登录用户。 单点登录： 登录系统1发现未登录，跳转sso登录系统，url携带系统1的地址，用户登录成功，保存cookie，带着token...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/article/2023/performance/" title="性能优化部分"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="性能优化部分"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/performance/" title="性能优化部分">性能优化部分</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-11T06:00:00.000Z" title="发表于 2023-02-11 14:00:00">2023-02-11</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">CDN 1. CDN 的概念内容分发网络，通过互联网互相连接的电脑网络系统，利用最靠近每位用户的服务器，更快、更可靠地将音乐、图片、视频、应用程序及其他文件发送给用户，来提供高性能。部分组成：分发服务系统负载均衡系统运营管理系统cdn 的作用：用户内容加载更快减少服务器的负载防御 DDOS 攻击cdn 的原理：点击的 url，本地 dns 解析发现是 cdn 专用 dns 服务器，dns 系统将域名解析权交给 cName 指向的 dns 服务器cdn 专用 dns 服务器将 cdn 负载均衡设备 ip 地址返回给用户用户向负载均衡设备发起请求全局负载均衡设备根据用户地址和内容 url，选择一台用户所属区域的区域负载均衡设备，区域负载均衡设备选择一台合适的缓存服务器来提供服务，将缓存服务器 ip 返回给全局负载均衡设备全局负载把服务器 ip 返回给用户用户向这个缓存服务器发起请求，缓存服务器返回内容。二、懒加载 3. 懒加载的实现原理使用 HTML5 的 data-xxx 属性来储存图片的路径，在需要加载图片的时候，将 data-xxx 中图片的路径赋值给 src，这样就实现了图...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/2023/javascript/" title="javascript基础整理"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="javascript基础整理"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/javascript/" title="javascript基础整理">javascript基础整理</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-09T14:00:00.000Z" title="发表于 2023-02-09 22:00:00">2023-02-09</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">数据类型 1. JavaScript有哪些数据类型，它们的区别？ 八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。 Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。 使用 BigInt 可以安全地存储和操作大整数 数据可以分为原始数据类型和引用数据类型 栈：原始数据类型 堆：引用数据类型 堆和栈的概念存在于数据结构和操作系统内存 在数据结构中，栈中数据的存取方式为先进后出，堆是一个优先队列 在操作系统中，内存被分为栈区和堆区，栈区内存由编译器自动分配释放，堆区内存一般由开发者分配释放。 2. 数据类型检测的方式有哪些 typeof instanceof constructor Object.prototype.toSt...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/article/2023/deep/" title="知识深度理解"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/team-lily-bug.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="知识深度理解"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/deep/" title="知识深度理解">知识深度理解</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-09T10:00:00.000Z" title="发表于 2023-02-09 18:00:00">2023-02-09</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">js 内存泄露？正常情况下，一个函数执行完其中的变量会被 js 垃圾回收。 但是在某些情况下变量销毁不了，比如：引用到了全局变量、闭包等。 早期的垃圾回收算法使用数据是否被引用来判断要不要回收：对象被变量引用，当对象没有被任何变量引用时会被回收，但是这样会有循环引用的问题。 （循环引用：对象内属性引用了另一个对象，另一个对象的属性又引用了当前对象） 现代浏览器使用标记-清除算法，根据“是否可获得”来判断是否回收：定期从根（即全局变量）开始向下寻找，能找到的保留，找不到的回收。 可以使用 Chrome devtools Performance 来检测内存变化。 闭包是内存泄露吗？ 不是，闭包数据是不能被垃圾回收机制回收。因为它是符合开发者的预期的，本身就是这么设计的，而内存泄露是非预期的。 内存泄露的场景： 全局变量、函数 全局事件 全局定时器 自定义事件 闭包 WeakMap、WeakSet 弱引用，不会影响垃圾回收。wangEditor 多次销毁创建 浏览器和 nodejs 事件循环的区别js 是单线程的，浏览器中 js 和 Dom 渲染线程互斥。 浏览器： 先执行主线程的...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/2023/everySpeak/" title="每日一读"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/bevis.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="每日一读"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/everySpeak/" title="每日一读">每日一读</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-07T14:00:00.000Z" title="发表于 2023-02-07 22:00:00">2023-02-07</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%8B%B1%E8%AF%AD/">英语</a></span></div><div class="content">04.08I just don’t wantyou to getyour hopes up. 我只是不想你报太大希望。 get sth. up 增强，加剧 04.07Now, I’m seeing the world through fresh eyes. 现在我正在用新的眼光来看待这个世界。 fresh adj. 新的，不同的 04.06I live-alone↑, and my plants aren’t this needy. 我独居，我的植物都没有你粘人。 needy &#x2F;ˈniːdi&#x2F; adj. 粘人的，需要关爱的 04.05Yeah, cool. You want the top bunk↑-or the bottom bunk? 当然，你想要上铺还是下铺？ bunk &#x2F;bʌŋk&#x2F; n. 铺位，床铺 04.04Damn-it! I just got perfume all over my contracts. 靠，香水全撒到合同上了。 damn it &#x2F;dæm ɪt&#x2F; 该死 perfume &#x2F;‘pɜː...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/article/2023/basic/" title="基础知识巩固"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/dribbble%20(1).png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="基础知识巩固"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/basic/" title="基础知识巩固">基础知识巩固</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-07T01:00:12.000Z" title="发表于 2023-02-07 09:00:12">2023-02-07</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">Ajax、Fetch 和 Axios 的区别Ajax：Asynchronous Javascript and XML，js 的异步请求，使用 XMLHttpRequest 底层 api fetch：浏览器原生 es6 新标准，语法简洁，支持 Promise，对 400、500 都当成成功的请求 axios：是第三方库，支持 promise，ajax 的封装 防抖和节流的区别防抖：多次执行事件变为最后一次执行 123456789function debounce(fn, delay) &#123; let timer; return function () &#123; if (timer) clearTimeout(timer); timer = setTimeout(() =&gt; &#123; fn.apply(this, arguments); &#125;, delay); &#125;;&#125; 场景： 输入框查询 按钮提交 结果式，一次调用 节流：每隔一段时间调用一次函数 12345678910function throt...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/2023/everyleetcode/" title="每日一练leetcode"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/lofislime_1x.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="每日一练leetcode"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/everyleetcode/" title="每日一练leetcode">每日一练leetcode</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-02-06T14:00:00.000Z" title="发表于 2023-02-06 22:00:00">2023-02-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">04.08103. 二叉树的锯齿形层序遍历 - 力扣（Leetcode） 代码： 1234567891011121314151617var zigzagLevelOrder = function (root) &#123; const res = []; const dfs = (i, root) =&gt; &#123; if (!root) return null; if (!Array.isArray(res[i])) res[i] = []; // 按位与运算，i&amp;1为1说明是奇数；i&amp;1为0是偶数 if (i &amp; 1) &#123; res[i].unshift(root.val); &#125; else &#123; res[i].push(root.val); &#125; dfs(i + 1, root.left); dfs(i + 1, root.right); &#125;; dfs(0, root); return res;&#125;; 04.0710...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/article/2023/css/" title="css基础回顾"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/5836a17eb9e7f5c4e2974b18f79717c0.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="css基础回顾"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/css/" title="css基础回顾">css基础回顾</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-01-31T07:00:00.000Z" title="发表于 2023-01-31 15:00:00">2023-01-31</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/css/">css</a></span></div><div class="content">CSS 选择器及其优先级内联 1000id100类、伪类、属性 10标签、伪元素 1 CSS 中可继承与不可继承属性无继承：宽高内外边距背景、定位有继承字体、文本 隐藏元素的方法display:nonevisibility:hiddenopacity:0绝对定位z-index 负值transform:scale(0) link 和@import 的区别都是引用外部 csslink 除了加载 css，还可以定义 rss 等，import 只能 csslink 页面载入时同时加载；import 等网页载入后才加载import 低版本浏览器不支持 transition 和 animation 的区别transtion 是过渡属性，需要一个触发事件animation 是动画属性，不需要事件，设定好事件自动执行，使用 keyframe 设置多个关键帧 display:none 与 visibility:hidden 的区别none 会让元素从渲染树中消失，不占据空间；hidden 不会从 dom 树中消失，占据空间none 非继承属性，父节点消失，子节点同时消失；hidden 继承属性...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/2023/html/" title="html基础回顾"><img class="post-bg" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/377d8c3a1e47d5760609873be26e4073.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="html基础回顾"></a></div><div class="recent-post-info"><a class="article-title" href="/article/2023/html/" title="html基础回顾">html基础回顾</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2023-01-18T05:00:00.000Z" title="发表于 2023-01-18 13:00:00">2023-01-18</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/html/">html</a></span></div><div class="content">src 和 href 的区别src 资源引用，下载到当前位置超文本引用，指向网络资源 对 HTML 语义化的理解内容语义化和代码语义化利于 seo，方便阅读常见：header、aside、main、footer、article、section、nav DOCTYPE(⽂档类型) 的作⽤文档类型声明告诉浏览器（解析器）应该以什么样（html 或 xhtml）的文档类型定义来解析文档的作用： 的作用就是让浏览器进入标准模式，使用最新的 HTML5 标准来解析渲染页面 script 标签中 defer 和 async 的区别都是异步加载外部 js 脚本多个 async 不保证顺序，多个 defer 按顺序加载async 加载完后立即执行，defer 等到文档所有元素解析完成之后才执行，DOMContentLoaded 事件触发执行之前 常⽤的 meta 标签有哪些charset 编码类型keywordsdescriptionrefreshviewportcontentwidthheightinitial-scalemaximum-scaleminimum-scaleuser-sca...</div></div></div></div><nav id="pagination"><div class="pagination"><a class="extend prev" rel="prev" href="/page/2/#content-inner"><i class="fas fa-chevron-left fa-fw"></i></a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/#content-inner">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/#content-inner">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/#content-inner">11</a><a class="extend next" rel="next" href="/page/4/#content-inner"><i class="fas fa-chevron-right fa-fw"></i></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span><a class="card-more-btn" href="/categories/" title="查看更多"> <i class="fas fa-angle-right"></i></a></div><ul class="card-category-list" id="aside-cat-list"><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/css/"><span class="card-category-list-name">css</span><span class="card-category-list-count">4</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/html/"><span class="card-category-list-name">html</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/js/"><span class="card-category-list-name">js</span><span class="card-category-list-count">31</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/nodejs/"><span class="card-category-list-name">nodejs</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/react/"><span class="card-category-list-name">react</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/ts/"><span class="card-category-list-name">ts</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/vue/"><span class="card-category-list-name">vue</span><span class="card-category-list-count">14</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/%E5%85%B6%E4%BB%96/"><span class="card-category-list-name">其他</span><span class="card-category-list-count">5</span></a></li></ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/jest/" style="font-size:1.15em;color:#43326c">jest</a><a href="/tags/html/" style="font-size:1.15em;color:#363232">html</a><a href="/tags/js/" style="font-size:1.45em;color:#71854b">js</a><a href="/tags/%E5%8E%9F%E5%9E%8B/" style="font-size:1.28em;color:#323259">原型</a><a href="/tags/%E5%9B%BE%E5%BA%8A/" style="font-size:1.15em;color:#49327c">图床</a><a href="/tags/github/" style="font-size:1.15em;color:#326a32">github</a><a href="/tags/%E6%90%AD%E5%BB%BA/" style="font-size:1.15em;color:#bf3246">搭建</a><a href="/tags/%E8%B7%AF%E7%94%B1/" style="font-size:1.15em;color:#3db650">路由</a><a href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8/" style="font-size:1.32em;color:#c83234">浏览器</a><a href="/tags/idea/" style="font-size:1.24em;color:#6d32be">idea</a><a href="/tags/axios/" style="font-size:1.28em;color:#923271">axios</a><a href="/tags/%E6%B5%8B%E8%AF%95/" style="font-size:1.15em;color:#839e6d">测试</a><a href="/tags/%E6%95%99%E7%A8%8B/" style="font-size:1.15em;color:#653ec1">教程</a><a href="/tags/action/" style="font-size:1.19em;color:#9b88a6">action</a><a href="/tags/%E7%96%91%E9%9A%BE%E6%9D%82%E7%97%87/" style="font-size:1.15em;color:#bc8a6e">疑难杂症</a><a href="/tags/ssh/" style="font-size:1.15em;color:#c088a2">ssh</a><a href="/tags/hexo/" style="font-size:1.19em;color:#324f61">hexo</a><a href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" style="font-size:1.15em;color:#3232b9">工程化</a><a href="/tags/docker/" style="font-size:1.28em;color:#373295">docker</a><a href="/tags/windows/" style="font-size:1.15em;color:#67653e">windows</a><a href="/tags/dolphinscheduler/" style="font-size:1.15em;color:#473232">dolphinscheduler</a><a href="/tags/%E8%B7%A8%E5%9F%9F/" style="font-size:1.15em;color:#834332">跨域</a><a href="/tags/dagre-d3/" style="font-size:1.15em;color:#a9638b">dagre-d3</a><a href="/tags/%E9%9D%99%E6%80%81%E6%A3%80%E6%9F%A5/" style="font-size:1.15em;color:#bc3686">静态检查</a><a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size:1.19em;color:#b23332">网络</a><a href="/tags/%E9%A1%B9%E7%9B%AE/" style="font-size:1.19em;color:#32328c">项目</a><a href="/tags/koa/" style="font-size:1.15em;color:#574f5f">koa</a><a href="/tags/k8s/" style="font-size:1.15em;color:#3232c3">k8s</a><a href="/tags/win11/" style="font-size:1.15em;color:#693454">win11</a><a href="/tags/%E4%B8%8B%E8%BD%BD/" style="font-size:1.19em;color:#7532c2">下载</a><a href="/tags/picgo/" style="font-size:1.15em;color:#325032">picgo</a><a href="/tags/css/" style="font-size:1.28em;color:#54bf45">css</a><a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size:1.15em;color:#323839">随笔</a><a href="/tags/%E5%85%B6%E4%BB%96/" style="font-size:1.15em;color:#7a3292">其他</a><a href="/tags/%E5%AD%A6%E4%B9%A0%E6%89%93%E5%8D%A1/" style="font-size:1.36em;color:#7c3232">学习打卡</a><a href="/tags/wepack/" style="font-size:1.15em;color:#734232">wepack</a><a href="/tags/%E7%B1%BB%E5%9E%8B%E4%BD%93%E6%93%8D/" style="font-size:1.15em;color:#323243">类型体操</a><a href="/tags/%E6%BA%90%E7%A0%81/" style="font-size:1.15em;color:#7a9046">源码</a><a href="/tags/websocket/" style="font-size:1.15em;color:#876543">websocket</a><a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size:1.41em;color:#843232">前端</a></div></div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">108</div></div><div class="webinfo-item"><div class="item-name">运行时间 :</div><div class="item-count" id="runtimeshow" data-publishdate="2021-04-24T00:00:00.000Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">149k</div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastpushdate="2026-12-27T08:20:23.148Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

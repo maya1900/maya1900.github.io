@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>关于本地调试不携带cookie | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="最近做公司 vue 老项目，登录成功后又调取其他接口来获取个人信息，发现在线上运行正常，到了本地调试接口报 401，跳转登录页面，登录页面判断已登录又去调个人信息的接口，接口报 401 又跳转登录页面，无限循环下去了…… 通过比较发现，这个获取个人信息的接口在本地调试时没有携带 cookie，而在线上却携带了。 问了其他同事，说换火狐浏览器，还要是低版本的。之前就听说过这样的情况是浏览器机制的问题"><meta property="og:type" content="article"><meta property="og:title" content="关于本地调试不携带cookie"><meta property="og:url" content="https://maya1900.github.io/article/2022/take-cookie/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="最近做公司 vue 老项目，登录成功后又调取其他接口来获取个人信息，发现在线上运行正常，到了本地调试接口报 401，跳转登录页面，登录页面判断已登录又去调个人信息的接口，接口报 401 又跳转登录页面，无限循环下去了…… 通过比较发现，这个获取个人信息的接口在本地调试时没有携带 cookie，而在线上却携带了。 问了其他同事，说换火狐浏览器，还要是低版本的。之前就听说过这样的情况是浏览器机制的问题"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png"><meta property="article:published_time" content="2022-10-01T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.724Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="cookie"><meta property="article:tag" content="浏览器"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "关于本地调试不携带cookie",
+  "url": "https://maya1900.github.io/article/2022/take-cookie/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png",
+  "datePublished": "2022-10-01T16:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.724Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2022/take-cookie/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"关于本地调试不携带cookie",isHighlightShrink:!1,isToc:!1,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">关于本地调试不携带cookie</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">关于本地调试不携带cookie</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-10-01T16:00:00.000Z" title="发表于 2022-10-02 00:00:00">2022-10-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.724Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%B5%8F%E8%A7%88%E5%99%A8/">浏览器</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2160</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><p>最近做公司 vue 老项目，登录成功后又调取其他接口来获取个人信息，发现在线上运行正常，到了本地调试接口报 401，跳转登录页面，登录页面判断已登录又去调个人信息的接口，接口报 401 又跳转登录页面，无限循环下去了…… 通过比较发现，这个获取个人信息的接口在本地调试时没有携带 cookie，而在线上却携带了。</p><p>问了其他同事，说换火狐浏览器，还要是低版本的。之前就听说过这样的情况是浏览器机制的问题，谷歌和 edge 不行，只有火狐好使，我在想到底是什么机制 ，没听说过呢？这次遇到，是时候要清楚了。</p><p>说要低版本火狐是吧，首先去火狐浏览器官网找，找了一通没找到低版本的下载入口呀，然后百度搜火狐浏览器低版本，找了一通没啥有用的，然后看到一篇<a target="_blank" rel="noopener" href="https://www.sohu.com/a/500463409_120099901">《如何降级火狐浏览器》</a>，有点用但是没给地址呀。然后又搜索 firebox 降级，百度搜索一通没啥有用的，脑子一想谷歌搜索试一下？得，一搜索<a target="_blank" rel="noopener" href="https://support.mozilla.org/zh-CN/kb/%E5%AE%89%E8%A3%85%20Firefox%20%E4%BB%A5%E5%89%8D%E7%9A%84%E7%89%88%E6%9C%AC">第二个就是</a>，我真的是会谢。。搜索还得是 google</p><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202210021350861.png"></p><p>然后就开始尝试，安装 80 版本，不行；安装 60 版本，不行；安装 40 版本，网页都打不开了；安装 50 版本，哎呦终于好使了。</p><p>然后我就想这是为什么呢？谷歌浏览器不行，为啥？接着又开始百度（为啥老是用百度，不是说 google 好吗？不说说就是中文亲切一点，搜索问题之类的先在百度找，找不到再去 google 找，<a target="_blank" rel="noopener" href="https://stackoverflow.com/">stackoverflow</a> 上一般就会有答案），本地调试不携带 cookie，果然找到了一些答案。</p><p>首先映入眼帘的是<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_47160442/article/details/113699007">解决 vue 项目本地启动时无法携带 cookie</a>，问题和我很像，我直接就去实验了，</p><p>说是在浏览器地址栏访问<code>chrome://flags</code>，搜索 samesite，然后 disabled，我一尝试，我的 chrome 怎么没有这个选项呢？我的 chrome 是假的吗？？</p><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202210021351439.png"></p><p>不太对，又搜索其他方法。找到一个：<a target="_blank" rel="noopener" href="https://blog.csdn.net/TurtleOrange/article/details/118971762">90 版本以上的谷歌浏览器，本地请求不携带 cookie</a>，说是</p><p><code>-disable-features=SameSiteByDefaultCookies 直接拷贝到目标输入框后面</code></p><p>然后我这样做了，打开浏览器发现也没什么效果。。</p><p>又搜索了一通，发现这个：<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/397317451">chrome 禁用 samesite 的通用解法 - 知乎 (zhihu.com)</a>，就说是 94 版本以后的设置参数也不行了，我看了下自己的版本，额默认升级最新版本了。。</p><p>看了很多答案都发现说是 chrome samesite 的问题，于是自己总结了一下：</p><ol><li>Chrome 51 开始，浏览器的 Cookie 新增加了一个 SameSite 属性，用来防止 CSRF 攻击和用户追踪；</li><li>Chrome 80 版本后将 sameSite 默认设置为 Lax，可以通过浏览器配置，或者 nginx 设置 samesite 为 none 解决；</li><li>Chrome 91 版本将浏览器配置删除（即 chrome:&#x2F;&#x2F;flags 方法），默认开启 samesite，但还可以通过配置浏览器启动方式解决（即在快捷方式那里添加<code>-disable-features=SameSiteByDefaultCookies</code>）；</li><li>Chrome 94 版本后浏览器启动参数也不行了（没尝试，反正最新 105 版本不得行）</li></ol><p>那么找了一通，最终还是到了浏览器、cookie、samesite 的问题上，虽然最后本地还是用了低版本浏览器解决了开发环境不能访问的问题，但还是想了解一下这个知识点。</p><p>首先 http 是无状态的协议，就是说客户端向服务器发送两次请求，服务器无法识别两次请求是同一客户端发送的，为了保存状态，有了 cookie。</p><p>cookie 的运行过程：</p><ul><li>客户端向服务器发送请求，</li><li>服务器收到请求设置 set-cookie 到浏览器，</li><li>浏览器保存 cookie，以后每次请求 cookie 都伴随请求来回发送和接收，来判断状态。</li></ul><p>浏览器只需要判断请求是来自同站点的，就会携带 cookie。</p><p>cookie 的一些属性：</p><ul><li>Name&#x2F;Value</li><li>Expired</li><li>Max-Age</li><li>Domain：指定 cookie 到达的主机名，没有指定默认是 url 的主机部分</li><li>Path：指定请求到相应资源路径才会发送 cookie</li><li>Secure：标记了 Secure 的 cookie 只能通过 https 发送</li><li>HTTPOnly：cookie 只能通过请求访问，避免 XSS 攻击</li><li>SameSite：设置 SameSite 可以让跨站请求时 cookie 不被发送，防止 CSRF 攻击。</li></ul><p>另外，cookie 还有第一方 cookie（first part cookie）和第三方 cookie（third part cookie）的区别：</p><p>如果发送请求网址与当前网页的网域一致，我们称带在请求上的 cookie 为第一方 cookie; 如果是网页上一些置放在第三方域底下的资源所发出的请求（ 图片、跟踪代码等等）所附挂的 cookie，则称之为 第三方 cookie。</p><p>这样看起来浏览器设置 SameSite 就是为了 CSRF 攻击，那么先了解一下 CSRF 攻击：</p><blockquote><p>攻击者诱导用户进入一个第三方网站，然后该网站向被攻击网站发送跨站请求。如果用户在被攻击网站中保存了登录状态，那么攻击者就可以利用这个登录状态，绕过后台的用户验证，冒充用户向服务器执行一些操作</p></blockquote><p>常见的 CSRF 攻击有三种：</p><ul><li>GET 类型的 CSRF 攻击，比如在网站中的一个 img 标签里构建一个请求，当用户打开这个网站的时候就会自动发起提交。</li><li>POST 类型的 CSRF 攻击，比如构建一个表单，然后隐藏它，当用户进入页面时，自动提交这个表单。</li><li>链接类型的 CSRF 攻击，比如在 a 标签的 href 属性里构建一个请求，然后诱导用户去点击。</li></ul><p>CSRF 的本质是<strong>利用浏览器在同站请求中携带 cookie 发送服务器的特点，来实现对用户的冒充。</strong></p><blockquote><p>同源和同站：</p></blockquote><blockquote><p>浏览器的同源策略和 cookie 同站判断是完全不同的。浏览器要求一个请求需要<strong>协议主机名端口号</strong>一致，否则这个请求会被拦截，要清楚的是，请求发送了，服务器响应了，但是无法被浏览器接收。</p></blockquote><blockquote><p>cookie 的同站则相对宽松：只要两个 URL 的 eTLD+1 相同即可，不需要考虑协议和端口。其中，eTLD 表示有效顶级域名，注册于 Mozilla 维护的公共后缀列表（Public Suffix List）中，例如，.com、.co.uk、.github.io 等。eTLD+1 则表示，有效顶级域名+二级域名，例如 <a target="_blank" rel="noopener" href="http://taobao.com/">taobao.com</a> 等。</p></blockquote><blockquote><p>举几个例子，<a target="_blank" rel="noopener" href="http://www.taobao.com/">www.taobao.com</a> 和  <a target="_blank" rel="noopener" href="http://www.baidu.com/">www.baidu.com</a>  是跨站，<a target="_blank" rel="noopener" href="http://www.a.taobao.com/">www.a.taobao.com</a> 和  <a target="_blank" rel="noopener" href="http://www.b.taobao.com/">www.b.taobao.com</a>  是同站，<a target="_blank" rel="noopener" href="http://a.github.io/">a.github.io</a> 和 <a target="_blank" rel="noopener" href="http://b.github.io/">b.github.io</a> 是跨站(注意是跨站)。</p></blockquote><p>那么 SameSite 有一些什么属性呢？</p><p>SameSite 可以设置三个值：</p><ul><li>Strict 最为严格，完全禁止第三方 Cookie，只有当前网页的 URL 与请求目标一致，才会带上 Cookie；</li><li>Lax 规则稍稍放宽，大多数情况也是不发送第三方 Cookie</li><li>None 无论是否跨站都会发送 Cookie</li></ul><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202210021432400.png"></p><p>从上表可以看到，以前的 post、iframe、ajax 和 image 中的请求以前是发送 cookie 的，浏览器升级了 80 版本后变成不能携带 cookie，导致了我们客户端的 get 请求不能请求成功了。</p><p>在 SameSite 影响较多的时候，我们可以将它设为 None，但同时也要注意两个地方：一是需要同时加上 Secure 属性，只有 https 协议下 cookie 才会发送；二是 IOS 12 的 Safari 以及老版本的一些 Chrome 会把 SameSite&#x3D;none 识别成 SameSite&#x3D;Strict，所以服务端必须在下发 Set-Cookie 响应头时进行 User-Agent 检测，对这些浏览器不下发 SameSite&#x3D;none 属性</p><p>参考：</p><ol><li><a target="_blank" rel="noopener" href="http://www.ruanyifeng.com/blog/2019/09/cookie-samesite.html">Cookie 的 SameSite 属性</a></li><li><a target="_blank" rel="noopener" href="https://ianhung0529.medium.com/chrome-80-%E5%BE%8C%E9%87%9D%E5%B0%8D%E7%AC%AC%E4%B8%89%E6%96%B9-cookie-%E7%9A%84%E8%A6%8F%E5%89%87%E8%AA%BF%E6%95%B4-default-samesite-lax-aaba0bc785a3">Chrome 80 后针对第三方 Cookie 的规则调整 （default SameSite&#x3D;Lax）</a></li><li><a target="_blank" rel="noopener" href="https://github.com/mqyqingfeng/Blog/issues/157">浏览器系列之 Cookie 和 SameSite 属性</a></li></ol></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2022/take-cookie/">https://maya1900.github.io/article/2022/take-cookie/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8/">浏览器</a><a class="post-meta__tags" href="/tags/cookie/">cookie</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/2462401306aa800a3a5910d9c921956a.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2022/english-1/" title="语法学习"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/pin2.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">语法学习</div></div><div class="info-2"><div class="info-item-1">一个视频说清整个英语语法体系(重塑你的语法认知框架) 简单句什么 + 怎么样 （主语 + 谓语）（人、物 + 动作、发生了什么事） 动作： 可以独立完成的动作he sleeps. 没有承受者的动作叫做不及物动词主语 + 不及物动词 有一个动作的承受者i like you.主语 + 及物动词 + 宾语 有 2 个动作的承受者i teach you English.主语 + 双及物动词 + 间接宾语 + 直接宾语 只有一个动作承受者（但需补充）i consider you smart.主语 + 复杂及物动词 + 宾语 + 宾语补语 非动作he is tall.主语 + 系动词 + 表语（主语补语） 句子成分 主语 谓语动词 宾语 宾语补语 主语补语（表语） 定语（修饰主语和宾语）the little white rabbit ate a large carrot. 状语（修饰谓语动词）he ate quickly. 同位语（把主语或宾语再说一遍）he, a teacher, eats carrots. 词性 名词 冠词 代词（代替名词 he&#x2F;she..） 形容词 ...</div></div></div></a><a class="pagination-related" href="/article/2022/mysql/" title="mysql学习"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202205050819751.gif" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">mysql学习</div></div><div class="info-2"><div class="info-item-1">https://splendid-attraction-545.notion.site/ts-6e501c4a33b0402e8b910f856c394e3f</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/2022/garbage/" title="浏览器垃圾回收机制"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202203082102262.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-03-08</div><div class="info-item-2">浏览器垃圾回收机制</div></div><div class="info-2"><div class="info-item-1">浏览器垃圾回收机制GC是什么GC: Garbage Collection 垃圾产生 &amp;&amp; 回收12let a = &#123; name: &#x27;炼狱先生&#x27; &#125;a = [1, 2, 3] { name: &#39;炼狱先生&#39; } 保存在堆内存中，当a被重新赋值数组[1,2,3]，那么它的引用关系就没有了，即变成了垃圾。 栈内存所存的基础数据类型大小是固定的，有操作系统自动分配和释放的；堆内存所存数据大小不固定，系统无法自动释放，需要js引擎手动释放 常见的垃圾回收策略常见的两种：标记清除和引用计数 标记清除执行gc时，递归遍历所有的对象，对可达对象进行标记，不可达对象当成垃圾回收。 类似： 垃圾收集器在运行时给内存的所有变量加上一个标记，假设所有对象都是垃圾，全标记0； 然后从跟对象开始遍历，把不是垃圾的节点改成1； 结束后清理所有标记为0的垃圾，销毁回收他们锁占用的空间； 最后，把所有对象修改为0，等待下一轮垃圾回收 引用计数就是判断一个对象的引用数，引用数为0就回收，大于0就不回收。 步骤： 当声明了一个变量并将一个引...</div></div></div></a><a class="pagination-related" href="/article/2023/browerrender/" title="浏览器渲染流程和性能优化"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/281c3ac5c2f9a4e16854b10710a02a7c.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-26</div><div class="info-item-2">浏览器渲染流程和性能优化</div></div><div class="info-2"><div class="info-item-1">浏览器中的进程 浏览器进程：负责界面显示、用户交互、子进程管理，同时提供存储等功能。 渲染进程：核心任务是将 HTML、CSS 和 JavaScript 转换为用户可以与之交互的网页。 GPU 进程：网页、Chrome 的 UI 界面都选择采用 GPU 来绘制 网络进程：主要负责页面的网络资源加载。 插件进程：主要是负责插件的运行。 渲染进程中的线程 **GUI 渲染线程：**负责渲染浏览器界面，解析 HTML，CSS，构建 DOM 树和 RenderObject 树，布局和绘制等。 **JS 引擎线程：**也称为 JS 内核，负责解析 Javascript 脚本，运行代码。 **事件触发线程：**归属于浏览器内核而不是 JS 引擎，用来控制事件循环 **定时器触发线程：**setInterval 与 setTimeout 所在线程 **异步 http 请求线程：**在 XMLHttpRequest 在连接后是通过浏览器新开一个线程请求 页面渲染流程 构建 DOM 树 构建 CSS 树 合成 render 树 根据渲染树来布局，计算每个节点的几何信息 将各个节点绘制到屏幕上 ...</div></div></div></a><a class="pagination-related" href="/article/2023/browser/" title="浏览器原理"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/a30f7a789262dcddce8a5de3a9036309.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-16</div><div class="info-item-2">浏览器原理</div></div><div class="info-2"><div class="info-item-1">一、浏览器安全 1. 什么是 XSS 攻击？（1）概念XSS 攻击指的是跨站脚本攻击，是一种代码注入攻击。攻击者通过在网站注入恶意脚本，使之在用户的浏览器上运行，从而盗取用户的信息如 cookie 等。XSS 的本质是因为网站没有对恶意代码进行过滤攻击者可以通过这种攻击方式可以进行以下操作：获取页面的数据，如 DOM、cookie、localStorage；DOS 攻击，发送合理请求，占用服务器资源，从而使用户无法访问服务器；破坏页面结构；流量劫持（将链接指向某网站）； （2）攻击类型 XSS 可以分为存储型、反射型和 DOM 型 存储型指的是恶意脚本会存储在目标服务器上，当浏览器请求数据时，脚本从服务器传回并执行。 反射型指的是攻击者诱导用户访问一个带有恶意代码的 URL 后，服务器端接收数据后处理，然后把带有恶意代码的数据发送到浏览器端，浏览器端解析这段带有 XSS 代码的数据后当做脚本执行，最终完成 XSS 攻击。 DOM 型指的通过修改页面的 DOM 节点形成的 XSS。 ...</div></div></div></a><a class="pagination-related" href="/article/2022/browertostack/" title="从浏览器到堆栈"><img class="cover" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/202205050819751.gif" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-05-22</div><div class="info-item-2">从浏览器到堆栈</div></div><div class="info-2"><div class="info-item-1">浏览器的理解浏览器的功能是将用户选择的 web 资源呈现出来，需要从服务器请求资源，并将其显示到浏览器窗口中，资源的格式通常是 HTML，也包括 PDF、image 及其他格式。用户用 URI（Uniform Resource Identifier 统一资源标识符）来指定所请求资源的位置。 W3C 组织对 html 和 css 做了规范，规范中规定了浏览器解释 html 的方式，但是浏览器厂商纷纷做了扩展，并不严格遵循规范，因此出现了很多兼容性问题。 浏览器主要分为两部分：shell 和内核。shell 指浏览器的外壳，主要是提供用户界面操作；内核是浏览器的核心，是解析标记语言的程序或模块。 浏览器内核的理解内核组成：内核分为两部分： 渲染引擎：渲染浏览器窗口显示的内容，包括 html、xml 文档及图片，借助插件显示其他类型数据，如 pdf 等； js 引擎：用来解析和执行 javascript，实现网页的动态效果。 常见内核： Trident：IE 内核，长期不更新与 W3C 规范脱节，大量 Bug 问题未解决； Gecko：Firefox 内核，功能强大，但耗费资源； ...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

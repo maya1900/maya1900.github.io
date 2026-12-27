@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>曲度小屋 - 前端学习记录</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="仰望星空的人，不应该被嘲笑。"><meta property="og:type" content="website"><meta property="og:title" content="曲度小屋"><meta property="og:url" content="https://maya1900.github.io/page/8/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="仰望星空的人，不应该被嘲笑。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://maya1900.github.io/img/avatar.jpg"><meta property="article:author" content="马阳"><meta property="article:tag" content="前端，vue，react, element-ui, javascript"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://maya1900.github.io/img/avatar.jpg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/page/8/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"曲度小屋",isHighlightShrink:!1,isToc:!1,pageType:"home"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">曲度小屋</h1></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="post_cover left"><a href="/article/202108/vue3/" title="vue3的一些知识点"><img class="post-bg" src="https://z3.ax1x.com/2021/08/22/hSw6bD.jpg" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="vue3的一些知识点"></a></div><div class="recent-post-info"><a class="article-title" href="/article/202108/vue3/" title="vue3的一些知识点">vue3的一些知识点</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-08-21T16:00:00.000Z" title="发表于 2021-08-22 00:00:00">2021-08-22</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/vue/">vue</a></span></div><div class="content">入口main.js: 123456// 引入createApp函数,创建对应的应用,产生应用的实例对象import &#123; createApp &#125; from &#x27;vue&#x27;;// 引入app组件(所有组件的父级组件)import App from &#x27;./App.vue&#x27;;// 创建app应用返回对应的实例对象,调用mount方法进行挂载 挂载到#app节点上去createApp(App).mount(&#x27;#app&#x27;); 123456789101112131415161718192021222324252627//Vue2组件中的html模板中必须要有一对根标签,Vue3组件的html模板中可以没有根标签&lt;template&gt; &lt;img alt=&quot;Vue logo&quot; src=&quot;./assets/logo.png&quot;&gt; &lt;!-- 使用子级组件 --&gt; &lt;HelloWorld msg=&quot;Welcome to Your V...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/202108/becomeadeveloper/" title="做一个独立开发的前端工程师"><img class="post-bg" src="https://z3.ax1x.com/2021/08/15/fcNR0S.jpg" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="做一个独立开发的前端工程师"></a></div><div class="recent-post-info"><a class="article-title" href="/article/202108/becomeadeveloper/" title="做一个独立开发的前端工程师">做一个独立开发的前端工程师</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-08-14T16:00:00.000Z" title="发表于 2021-08-15 00:00:00">2021-08-15</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%89%8D%E7%AB%AF/">前端</a></span></div><div class="content">框架选型 vue&#x2F;react&#x2F;angular 结合业务需要，选择合适的框架。 项目初始化工具 create-react-appuminext.jsvue clivite UI组件库 AntdElement-plusAntd-mobileVant 后续操作：重写样式、自定义主题色、按需加载、移动分辨率适配、组件二次封装、iconfont字体图表引入 CSS 预处理器 LessSassStyles HTTP 请求库 axios.jsrequest.jsfetch 二次封装: 拦截请求、统一报错、统一返回、区分环境 全局状态管理 ReduxdvaMobxVuex 公用方法封装 localStorage时间日期插件封装 day.js滚动回顶部获取当前机型常用正则 打包构建部署 CI&#x2F;CDpm2静态资源 cdn前端服务启动入口 其他 阅读文档的能力解决问题的思路兼容不同浏览器合理的布局一点服务端的知识 node&#x2F;nginx等 成为一名独立开发的前端，任重而道远呀，努力吧骚年~~</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/article/202108/vue-admin/" title="vue-element-admin里面的知识点"><img class="post-bg" src="https://z3.ax1x.com/2021/08/08/fQhR9e.jpg" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="vue-element-admin里面的知识点"></a></div><div class="recent-post-info"><a class="article-title" href="/article/202108/vue-admin/" title="vue-element-admin里面的知识点">vue-element-admin里面的知识点</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-08-07T16:00:00.000Z" title="发表于 2021-08-08 00:00:00">2021-08-08</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/vue/">vue</a></span></div><div class="content">记录一些值得学习的知识点 一、scss部分scss里的函数使用： 1234567891011/*src\styles\btn.scss*/@import &#x27;./variables.scss&#x27;;@mixin colorBtn($color) &#123; background: $color;&#125;.blue-btn &#123; @include colorBtn($blue)&#125; 12/*src\styles\variables.scss*/$blue:#324157; 二、TagsView部分 router-link使用tag属性来控制被浏览器渲染成何种元素； 自定义的右击事件@contextmenu.prevent.native； slot的使用 element里的隐藏组件el-scrollbar滚动条 1234567891011121314151617&lt;-- src\layout\components\TagsView\index.vue --&gt; &lt;scroll-pane ref=&quot;scroll...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/dayRecord/2108/" title="【8月】每日打卡,卷土重来"><img class="post-bg" src="https://z3.ax1x.com/2021/08/02/fCBeFx.jpg" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="【8月】每日打卡,卷土重来"></a></div><div class="recent-post-info"><a class="article-title" href="/dayRecord/2108/" title="【8月】每日打卡,卷土重来">【8月】每日打卡,卷土重来</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-07-31T16:00:00.000Z" title="发表于 2021-08-01 00:00:00">2021-08-01</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%AD%A6%E4%B9%A0%E6%89%93%E5%8D%A1/">学习打卡</a></span></div><div class="content">08 月 29 日计划：每天 6 点起床，23 点睡觉，开始进入学习模式早上学习 vue3 里的工具函数 08 月 22 日完成仿写 newbee 的项目，了解了 vue3 项目的一些写法整理了一些关于 vue3 的知识点，备查 08 月 18 日git reflog 查看所有分支的操作记录（包括已删除的 commit 操作和 reset 操作）git cherry-pick 把其他分支复制到当前分支 123this[this.type === &#x27;instance&#x27; ? &#x27;updateInstance&#x27; : &#x27;updateDefinition&#x27;]( this.urlParam.id).then((res) =&gt; &#123;&#125;); 08 月 17 日继续敲了下 newbee 的代码部分，vue3 方法都直接写在 setup 里需要页面引用的 return 出来。 08 月 16 日项目上遇到难题了，ui 给的设计图找遍网络找不到插件实现 gantt 图，手写吗。。。 08 月 15 日今天看了并手动敲...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/article/202107/extend/" title="寄生组合继承">寄生组合继承</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-07-21T16:00:00.000Z" title="发表于 2021-07-22 00:00:00">2021-07-22</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">1234567891011121314151617181920212223242526function Parent (name) &#123; this.name = name&#125;// 这里不能使用箭头函数Parent.prototype.play = function() &#123; console.log(&#x27;play&#x27; + this.name)&#125;function Child (name,age) &#123; Parent.call(this, name) this.age = age&#125;// 组合继承Child.prototype = new Parent()Child.prototype.constructor = Child// function F() &#123;&#125;// F.prototype = Parent.prototype// let f = new F()// f.constructor = Child// Child.prototype = f// 简写Child.prototype =...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/article/202107/websocket/" title="websocket的简单实现">websocket的简单实现</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-07-05T16:00:00.000Z" title="发表于 2021-07-06 00:00:00">2021-07-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%BD%91%E7%BB%9C/">网络</a></span></div><div class="content">客户端： 1234567891011121314151617181920212223242526272829303132333435&lt;script&gt; new Vue(&#123; el: &#x27;#app&#x27;, data: &#123; value: &#x27;haha&#x27; &#125;, methods: &#123; init() &#123; if(window.WebSocket)&#123; var ws = new WebSocket(&#x27;ws://localhost:4444&#x27;); ws.onopen = function(e)&#123; console.log(&quot;连接服务器成功&quot;); // 向服务器发送消息 ws.send(&quot;what`s your name?&quot;); &#125; ...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/dayRecord/2107/" title="【7月】每日打卡"><img class="post-bg" src="https://z3.ax1x.com/2021/07/02/Ry8Tld.jpg" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="【7月】每日打卡"></a></div><div class="recent-post-info"><a class="article-title" href="/dayRecord/2107/" title="【7月】每日打卡">【7月】每日打卡</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-06-30T16:00:00.000Z" title="发表于 2021-07-01 00:00:00">2021-07-01</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%AD%A6%E4%B9%A0%E6%89%93%E5%8D%A1/">学习打卡</a></span></div><div class="content">07.22 抽出时间继续， 手写 js 最近在项目上实现 websocket 的功能，恩，我想一下.. you don’t know js 已经看完，一些基础确实理解了大半 07.20 学习，手写了 8 个实现，恩，每天进步一点点 项目上在改 ui，感觉是一个熟悉 Ui 框架的过程，没啥难度，像一个搬运工了额 07.19 有点佛系打卡了，从今天起立个 flag,每天 21:30-23:00 是学习时间 看点手写源码的思路，先来点简单点的，再深入 07.17 算法复杂度 O(f(n)) 时间复杂度： O(1)常数阶：无论代码执行多少行，只要没有循环，这个代码的时间复杂度都是 O(1) O(n)线性阶：代码消耗时间随着 n 的变化而变化 O(n²): 双重循环时 O(logn): 循环里成倍数缩减搜索范围 O(nlogn): 将 O(logn)的代码循环 n 遍 空间复杂度：指执行当前算法要占用多少内存空间 07.12 ~07.13 每天早上利用时间看了下 don’t know，不是能深入看得懂 项目进入改 ui 阶段，没有新的知识学习 现在一看 js 书就困，是哪里的问...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/article/202106/bind/" title="bind与vue bind">bind与vue bind</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-06-20T16:00:00.000Z" title="发表于 2021-06-21 00:00:00">2021-06-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">vue bindvue的固定作用域：在methds里，vue使this指向始终指向了vue实例。 思路： 1.判断是否支持bind 2.兼容写法里传入函数fn和对象ctx 3.返回一个新函数，调用函数时使用call方法直接绑定函数作用域为ctx(为什么要返回一个新函数？bind不是立即执行的，需要调用才能执行) 12345678910111213141516171819202122// 兼容bind方法// 使用到了函数柯里化function polyfillBind(fn, ctx) &#123; // a 是 bind 指向里的第一个参数 // arguments 是bind指向里的参数集合 function boundFn(a) &#123; var l = arguments.length return l ? ( l &gt; 1 ? fn.apply(ctx, arguments) : fn.call(ctx, a) ) : fn.call(ctx) &#125; boundFn._length = fn....</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/article/202105/es6other/" title="复习ES6(八)：其他"><img class="post-bg" src="https://z3.ax1x.com/2021/06/06/2aCvqK.jpg" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="复习ES6(八)：其他"></a></div><div class="recent-post-info"><a class="article-title" href="/article/202105/es6other/" title="复习ES6(八)：其他">复习ES6(八)：其他</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-06-05T16:00:00.000Z" title="发表于 2021-06-06 00:00:00">2021-06-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/js/">js</a></span></div><div class="content">PromisePromise.all()Promise.all()方法用于将多个 Promise 实例，包装成一个新的 Promise 实例 Promise.all()方法接受一个数组作为参数，p1、p2、p3都是 Promise 实例，如果不是，就会先调用下面讲到的Promise.resolve方法，将参数转为 Promise 实例，再进一步处理 Promise.all()方法的参数可以不是数组，但必须具有 Iterator 接口，且返回的每个成员都是 Promise 实例 Promise.race()Promise.race()方法同样是将多个 Promise 实例，包装成一个新的 Promise 实例 只要p1、p2、p3之中有一个实例率先改变状态，p的状态就跟着改变。那个率先改变的 Promise 实例的返回值，就传递给p的回调函数 Promise.allSettled()ES2020 引入 Promise.allSettled()方法接受一组 Promise 实例作为参数，包装成一个新的 Promise 实例。只有等到所有这些参数实例都返回结果，不管是fulfilled...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/article/202106/dagre-d3/" title="dagre/dagre-d3绘制流程图"><img class="post-bg" src="https://cdn.jsdelivr.net/gh/maya1900/pic@master/img/banana.png" onerror='this.onerror=null,this.src="/img/404.jpg"' alt="dagre/dagre-d3绘制流程图"></a></div><div class="recent-post-info"><a class="article-title" href="/article/202106/dagre-d3/" title="dagre/dagre-d3绘制流程图">dagre/dagre-d3绘制流程图</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2021-06-03T16:00:00.000Z" title="发表于 2021-06-04 00:00:00">2021-06-04</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%8F%92%E4%BB%B6/">插件</a></span></div><div class="content">概念dagre 是专注于有向图布局的 javascript 库，由于 &#x3D;&#x3D;dagre 仅仅专注于图形布局 #F44336&#x3D;&#x3D;，需要使用其他方案根据 dagre 的布局信息来实际渲染图形，而 dagre-d3 就是 dagre 基于 D3 的渲染方案。 dagre: https://github.com/dagrejs/dagre dagre-d3: https://github.com/dagrejs/dagre-d3 步骤 引入 d3.js 以及 dagre-d3.js 两个文件。 使用 dagre-d3 创建 Graph 对象，并添加节点和边。 创建渲染器并在 svg 上绘制流程图。 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;...</div></div></div></div><nav id="pagination"><div class="pagination"><a class="extend prev" rel="prev" href="/page/7/#content-inner"><i class="fas fa-chevron-left fa-fw"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/7/#content-inner">7</a><span class="page-number current">8</span><a class="page-number" href="/page/9/#content-inner">9</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/#content-inner">11</a><a class="extend next" rel="next" href="/page/9/#content-inner"><i class="fas fa-chevron-right fa-fw"></i></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span><a class="card-more-btn" href="/categories/" title="查看更多"> <i class="fas fa-angle-right"></i></a></div><ul class="card-category-list" id="aside-cat-list"><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/css/"><span class="card-category-list-name">css</span><span class="card-category-list-count">4</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/html/"><span class="card-category-list-name">html</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/js/"><span class="card-category-list-name">js</span><span class="card-category-list-count">31</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/nodejs/"><span class="card-category-list-name">nodejs</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/react/"><span class="card-category-list-name">react</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/ts/"><span class="card-category-list-name">ts</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/vue/"><span class="card-category-list-name">vue</span><span class="card-category-list-count">14</span></a></li><li class="card-category-list-item"><a class="card-category-list-link" href="/categories/%E5%85%B6%E4%BB%96/"><span class="card-category-list-name">其他</span><span class="card-category-list-count">5</span></a></li></ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/jest/" style="font-size:1.15em;color:#43326c">jest</a><a href="/tags/html/" style="font-size:1.15em;color:#363232">html</a><a href="/tags/js/" style="font-size:1.45em;color:#71854b">js</a><a href="/tags/%E5%8E%9F%E5%9E%8B/" style="font-size:1.28em;color:#323259">原型</a><a href="/tags/%E5%9B%BE%E5%BA%8A/" style="font-size:1.15em;color:#49327c">图床</a><a href="/tags/github/" style="font-size:1.15em;color:#326a32">github</a><a href="/tags/%E6%90%AD%E5%BB%BA/" style="font-size:1.15em;color:#bf3246">搭建</a><a href="/tags/%E8%B7%AF%E7%94%B1/" style="font-size:1.15em;color:#3db650">路由</a><a href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8/" style="font-size:1.32em;color:#c83234">浏览器</a><a href="/tags/idea/" style="font-size:1.24em;color:#6d32be">idea</a><a href="/tags/axios/" style="font-size:1.28em;color:#923271">axios</a><a href="/tags/%E6%B5%8B%E8%AF%95/" style="font-size:1.15em;color:#839e6d">测试</a><a href="/tags/%E6%95%99%E7%A8%8B/" style="font-size:1.15em;color:#653ec1">教程</a><a href="/tags/action/" style="font-size:1.19em;color:#9b88a6">action</a><a href="/tags/%E7%96%91%E9%9A%BE%E6%9D%82%E7%97%87/" style="font-size:1.15em;color:#bc8a6e">疑难杂症</a><a href="/tags/ssh/" style="font-size:1.15em;color:#c088a2">ssh</a><a href="/tags/hexo/" style="font-size:1.19em;color:#324f61">hexo</a><a href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" style="font-size:1.15em;color:#3232b9">工程化</a><a href="/tags/docker/" style="font-size:1.28em;color:#373295">docker</a><a href="/tags/windows/" style="font-size:1.15em;color:#67653e">windows</a><a href="/tags/dolphinscheduler/" style="font-size:1.15em;color:#473232">dolphinscheduler</a><a href="/tags/%E8%B7%A8%E5%9F%9F/" style="font-size:1.15em;color:#834332">跨域</a><a href="/tags/dagre-d3/" style="font-size:1.15em;color:#a9638b">dagre-d3</a><a href="/tags/%E9%9D%99%E6%80%81%E6%A3%80%E6%9F%A5/" style="font-size:1.15em;color:#bc3686">静态检查</a><a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size:1.19em;color:#b23332">网络</a><a href="/tags/%E9%A1%B9%E7%9B%AE/" style="font-size:1.19em;color:#32328c">项目</a><a href="/tags/koa/" style="font-size:1.15em;color:#574f5f">koa</a><a href="/tags/k8s/" style="font-size:1.15em;color:#3232c3">k8s</a><a href="/tags/win11/" style="font-size:1.15em;color:#693454">win11</a><a href="/tags/%E4%B8%8B%E8%BD%BD/" style="font-size:1.19em;color:#7532c2">下载</a><a href="/tags/picgo/" style="font-size:1.15em;color:#325032">picgo</a><a href="/tags/css/" style="font-size:1.28em;color:#54bf45">css</a><a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size:1.15em;color:#323839">随笔</a><a href="/tags/%E5%85%B6%E4%BB%96/" style="font-size:1.15em;color:#7a3292">其他</a><a href="/tags/%E5%AD%A6%E4%B9%A0%E6%89%93%E5%8D%A1/" style="font-size:1.36em;color:#7c3232">学习打卡</a><a href="/tags/wepack/" style="font-size:1.15em;color:#734232">wepack</a><a href="/tags/%E7%B1%BB%E5%9E%8B%E4%BD%93%E6%93%8D/" style="font-size:1.15em;color:#323243">类型体操</a><a href="/tags/%E6%BA%90%E7%A0%81/" style="font-size:1.15em;color:#7a9046">源码</a><a href="/tags/websocket/" style="font-size:1.15em;color:#876543">websocket</a><a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size:1.41em;color:#843232">前端</a></div></div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">108</div></div><div class="webinfo-item"><div class="item-name">运行时间 :</div><div class="item-count" id="runtimeshow" data-publishdate="2021-04-24T00:00:00.000Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">149k</div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastpushdate="2026-12-27T08:20:23.148Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

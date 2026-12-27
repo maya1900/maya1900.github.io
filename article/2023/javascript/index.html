@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>javascript基础整理 | 曲度小屋</title><meta name="author" content="马阳"><meta name="copyright" content="马阳"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="数据类型    1. JavaScript有哪些数据类型，它们的区别？        八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。        Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。        使用 BigInt 可以安全地存储和操作大整"><meta property="og:type" content="article"><meta property="og:title" content="javascript基础整理"><meta property="og:url" content="https://maya1900.github.io/article/2023/javascript/index.html"><meta property="og:site_name" content="曲度小屋"><meta property="og:description" content="数据类型    1. JavaScript有哪些数据类型，它们的区别？        八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。        Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。        使用 BigInt 可以安全地存储和操作大整"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png"><meta property="article:published_time" content="2023-02-09T14:00:00.000Z"><meta property="article:modified_time" content="2026-12-27T08:20:11.725Z"><meta property="article:author" content="马阳"><meta property="article:tag" content="js"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "javascript基础整理",
+  "url": "https://maya1900.github.io/article/2023/javascript/",
+  "image": "https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png",
+  "datePublished": "2023-02-09T14:00:00.000Z",
+  "dateModified": "2026-12-27T08:20:11.725Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "马阳",
+      "url": "https://maya1900.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://maya1900.github.io/article/2023/javascript/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload='this.media="all"'><script>(() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE={title:"javascript基础整理",isHighlightShrink:!1,isToc:!1,pageType:"post"}</script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="曲度小屋" type="application/atom+xml"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div class="bg-animation" id="web_bg" style="background:linear-gradient(90deg,rgba(247,149,51,.1) 0,rgba(243,112,85,.1) 15%,rgba(239,78,123,.1) 30%,rgba(161,102,171,.1) 44%,rgba(80,115,184,.1) 58%,rgba(16,152,173,.1) 72%,rgba(7,179,155,.1) 86%,rgba(109,186,130,.1) 100%)"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">曲度小屋</span></a><a class="nav-page-title" href="/"><span class="site-name">javascript基础整理</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span> 返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 留言板</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">javascript基础整理</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2023-02-09T14:00:00.000Z" title="发表于 2023-02-09 22:00:00">2023-02-09</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-27T08:20:11.725Z" title="更新于 2026-12-27 16:20:11">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/js/">js</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2679</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>11 分钟</span></span></div></div></div><article class="container post-content" id="article-container"><p><img src="https://may-data.oss-cn-hangzhou.aliyuncs.com/image/202302092232548.png"></p><p>数据类型<br>1. JavaScript有哪些数据类型，它们的区别？<br>八种数据类型，分别是 Undefined、Null、Boolean、Number、String、Object、Symbol、BigInt。<br>Symbol 代表创建后独一无二且不可变的数据类型，它主要是为了解决可能出现的全局变量冲突的问题。<br>使用 BigInt 可以安全地存储和操作大整数<br>数据可以分为原始数据类型和引用数据类型<br>栈：原始数据类型<br>堆：引用数据类型<br>堆和栈的概念存在于数据结构和操作系统内存<br>在数据结构中，栈中数据的存取方式为先进后出，堆是一个优先队列<br>在操作系统中，内存被分为栈区和堆区，栈区内存由编译器自动分配释放，堆区内存一般由开发者分配释放。<br>2. 数据类型检测的方式有哪些<br>typeof<br>instanceof<br>constructor<br>Object.prototype.toString.call()<br>3. 判断数组的方式有哪些<br>Object.prototype.toString.call()<br>Array.isArray<br>instanceof<br>原型链<br>Array.prototype.isPrototypeOf<br>4. null和undefined区别<br>undefined 代表的含义是未定义，null 代表的含义是空对象。<br>null用于函数的参数不是对象，原型链的终点<br>undefined函数没有返回值，函数参数没有提供，对象属性没有赋值，变量声明为赋值<br>5. typeof null 的结果是什么<br>早期js所有值存储在32位的内存单元中，其中前三位存储数据类型，其中000表示object，而null的机器码都是0，所以被认为是object<br>6. intanceof 操作符的实现原理及实现<br>表示右侧操作数的原型对象是否在左侧的原型链中<br>7. 为什么0.1+0.2 ! &#x3D;&#x3D; 0.3<br>js的Number类型数据采用IEEE754双精度浮点数保存数据，双精度浮点数的小数部分最多只能保留52位，剩余的需要舍去，而0.1和0.2的二进制是无限循环，所以计算时被舍去<br>toFixed(2)四舍五入<br>ES6中提供了机器精度Number.EPSILON，值是2^-52，只要判断0.1+0.2-0.3是否小于它就行了。<br>8. 如何获取安全的 undefined 值？<br> void 0 来获得 undefined<br>9. typeof NaN 的结果是什么？<br>typeof NaN; &#x2F;&#x2F; “number”<br>NaN 是一个特殊值，它和自身不相等，用于指出数字类型中的错误情况<br>10. isNaN 和 Number.isNaN 函数的区别？<br>函数 isNaN 接收参数后，会尝试将这个参数转换为数值，任何不能被转换为数值的的值都会返回 true<br>函数 Number.isNaN 会首先判断传入参数是否为数字，如果是数字再继续判断是否为 NaN <br>11. &#x3D;&#x3D; 操作符的强制类型转换规则<br>先判断类型，相同比较大小<br>判断null和undefined，是返回true<br>判断两者是否string和number，是字符串转换为number<br>判断其中一个是bool，是把bool转换为number<br>判断其中一个为object另一个为string、number或symbol，是object转换原始数据类型<br>17. 什么是 JavaScript 中的包装类型？<br>js中基本类型没有属性和方法的，在调用基本类型的属性或方法时 JavaScript 会在后台隐式地将基本类型的值转换为对象<br>可以使用Object函数显式地将基本类型转换为包装类型<br>也可以使用valueOf方法将包装类型倒转成基本类型<br>18. JavaScript 中如何进行隐式类型转换<br>ToPrimitive方法，这是 JavaScript 中每个值隐含的自带的方法，用来将值 （无论是基本类型值还是对象）转换为基本类型值。<br>ToPrimitive(obj,type) type的值为number或者string<br>隐式类型转换主要发生在+、-、*、&#x2F;以及&#x3D;&#x3D;、&gt;、&lt;这些运算符之间<br>对象会被ToPrimitive转换为基本类型再进行转换<br>ES6<br>1. let、const、var的区别<br>块级作用域<br>变量提升<br>全局添加属性<br>重复声明<br>暂时性死区<br>const初始值，不能改变<br>3. 如果new一个箭头函数的会怎么样<br>箭头函数是ES6中的提出来的，它没有prototype，也没有自己的this指向，更不可以使用arguments参数，所以不能New一个箭头函数。报错：not a constructor<br>function mynew(Func, …args) { &#x2F;&#x2F; 1.创建一个新对象 const obj &#x3D; {} &#x2F;&#x2F; 2.新对象原型指向构造函数原型对象 obj.<strong>proto</strong> &#x3D; Func.prototype &#x2F;&#x2F; 3.将构建函数的this指向新对象 let result &#x3D; Func.apply(obj, args) &#x2F;&#x2F; 4.根据返回值判断 return result instanceof Object ? result : obj}<br>7. Proxy 可以实现什么功能？<br>Vue3.0 中通过 Proxy 来替换原本的 Object.defineProperty 来实现数据响应式。<br>Proxy 无需一层层递归为每个属性添加代理，一次即可完成get和set<br>之前数组的更新检测不到，Proxy 可以完美监听到任何方式的数据改变<br>三、JavaScript基础<br>2. map和Object的区别<br>map默认不包含任何键，object有自己的原型<br>map的键可以是任意值，object是string或symbol<br>mapkey有序，object无序的<br>map是可迭代的，object需要api<br>性能上map好<br>6. 对JSON的理解<br>json是轻量级的数据交换方式，可以被任何语言读取<br>7. JavaScript脚本延迟加载的方式<br>defer 属性<br>async 属性<br>动态创建 DOM 方式<br>使用 setTimeout <br>让 JS 最后加载<br>9. 数组有哪些原生方法？<br>slice、splice、sort、reverse、concat、forEach、map、every、some、filter、reduce<br>17. JavaScript为什么要进行变量提升，它导致了什么问题？<br>造成变量声明提升的本质原因是 js 引擎在代码执行前有一个解析的过程，创建了执行上下文，初始化了一些代码执行时需要用到的对象。<br>为什么会进行变量提升：提高性能、容错性更好<br>在JS代码执行之前，会进行语法检查和预编译，并且这一操作只进行一次。这么做就是为了提高性能，如果没有这一步，那么每次执行代码前都必须重新解析一遍该变量（函数），而这是没有必要的<br>提高JS代码的容错性，使一些不规范的代码也可以正常执行，比如先使用，后定义的代码。<br>ES6 Module和CommonJS模块的区别<br>esm是对模块的引用，cjs是模块的拷贝<br>esm编译时加载，cjs是运行时加载<br>esm是异步，cjs是同步加载<br>esm引用的值是只读的，cjs可以被修改<br>循环引用时，cjs取值只能取到已经执行的部分；esm不关心循环，只是生成一个模块引用，取值不确定的，需要自己保证能取到值。<br>四、原型与原型链<br>在JavaScript中是使用构造函数来新建一个对象的，每一个构造函数的内部都有一个 prototype 属性，它的属性值是一个对象，这个对象包含了可以由该构造函数的所有实例共享的属性和方法。当使用构造函数新建一个对象后，在这个对象的内部将包含一个指针，这个指针指向构造函数的 prototype 属性对应的值，在 ES5 中这个指针被称为对象的原型。ES5 中新增了一个 Object.getPrototypeOf() 方法，可以通过这个方法来获取对象的原型。<br>五、执行上下文&#x2F;作用域链&#x2F;闭包<br>1. 对闭包的理解<br>闭包是指有权访问另一个函数作用域中变量的函数，创建闭包的最常见的方式就是在一个函数内创建另一个函数，创建的函数可以访问到当前函数的局部变量。<br>在函数外部能够访问到函数内部的变量，使用这种方法来创建私有变量。<br>使已经运行结束的函数上下文中的变量对象继续留在内存中<br>3. 对执行上下文的理解<br>创建执行上下文有两个阶段：创建阶段和执行阶段<br>在执行一点JS代码之前，需要先解析代码。解析的时候会先创建一个全局执行上下文环境，先把代码中即将执行的变量、函数声明都拿出来，变量先赋值为undefined，函数先声明好可使用。这一步执行完了，才开始正式的执行程序。<br>在一个函数执行之前，也会创建一个函数执行上下文环境，跟全局执行上下文类似，不过函数执行上下文会多出this、arguments和函数的参数。<br>全局上下文：变量定义，函数声明<br>函数上下文：变量定义，函数声明，this，arguments<br>六、this&#x2F;call&#x2F;apply&#x2F;bind<br>1. 对this对象的理解<br>函数调用，this指向全局<br>方法调用，this指向这个对象<br>构造函数调用，this指向新创建的对象<br>apply、call、bind，this指向调用函数的this<br>3. 实现call、apply 及 bind 函数<br>（1）call 函数的实现步骤：<br>（2）apply 函数的实现步骤：<br>（3）bind 函数的实现步骤：<br>七、异步编程<br>1. 异步编程的实现方式？<br>回调函数<br>Promise<br>generator<br>async<br>7. 对async&#x2F;await 的理解<br>async&#x2F;await其实是Generator 的语法糖，它能实现的效果都能用then链来实现，它是为优化then链而开发出来的。它可以使代码更简洁，错误处理和调试友好。<br>八、面向对象<br>1. 对象创建的方式有哪些？<br>一般使用字面量的形式直接创建对象<br>可复用创建对象方式：<br>工厂模式<br>构造函数模式<br>原型模式<br>组合构造函数和原型模式<br>动态原型模式<br>寄生构造函数模式<br>2. 对象继承的方式有哪些？<br>原型链继承<br>借用构造函数继承<br>组合继承<br>原型式继承<br>寄生继承<br>寄生组合式继承<br>九、垃圾回收与内存泄漏<br>1. 浏览器的垃圾回收机制<br>垃圾回收：JavaScript代码运行时，需要分配内存空间来储存变量和值。当变量不在参与运行时，就需要系统收回被占用的内存空间，这就是垃圾回收。</p></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maya1900.github.io">马阳</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maya1900.github.io/article/2023/javascript/">https://maya1900.github.io/article/2023/javascript/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maya1900.github.io" target="_blank">曲度小屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/js/">js</a></div><div class="post-share"><div class="social-share" data-image="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/big-dribbble.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload='this.media="all"'><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechatpay.png" target="_blank"><img class="post-qr-code-img" src="/img/wechatpay.png" alt="wechat"></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="alipay"></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/article/2023/performance/" title="性能优化部分"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/107dd012176e5347dade6a2e4663e820.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">性能优化部分</div></div><div class="info-2"><div class="info-item-1">CDN 1. CDN 的概念内容分发网络，通过互联网互相连接的电脑网络系统，利用最靠近每位用户的服务器，更快、更可靠地将音乐、图片、视频、应用程序及其他文件发送给用户，来提供高性能。部分组成：分发服务系统负载均衡系统运营管理系统cdn 的作用：用户内容加载更快减少服务器的负载防御 DDOS 攻击cdn 的原理：点击的 url，本地 dns 解析发现是 cdn 专用 dns 服务器，dns 系统将域名解析权交给 cName 指向的 dns 服务器cdn 专用 dns 服务器将 cdn 负载均衡设备 ip 地址返回给用户用户向负载均衡设备发起请求全局负载均衡设备根据用户地址和内容 url，选择一台用户所属区域的区域负载均衡设备，区域负载均衡设备选择一台合适的缓存服务器来提供服务，将缓存服务器 ip 返回给全局负载均衡设备全局负载把服务器 ip 返回给用户用户向这个缓存服务器发起请求，缓存服务器返回内容。二、懒加载 3. 懒加载的实现原理使用 HTML5 的 data-xxx 属性来储存图片的路径，在需要加载图片的时候，将 data-xxx 中图片的路径赋值给 src，这样就实现了图...</div></div></div></a><a class="pagination-related" href="/article/2023/deep/" title="知识深度理解"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/team-lily-bug.png" onerror='onerror=null,src="/img/404.jpg"' alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">知识深度理解</div></div><div class="info-2"><div class="info-item-1">js 内存泄露？正常情况下，一个函数执行完其中的变量会被 js 垃圾回收。 但是在某些情况下变量销毁不了，比如：引用到了全局变量、闭包等。 早期的垃圾回收算法使用数据是否被引用来判断要不要回收：对象被变量引用，当对象没有被任何变量引用时会被回收，但是这样会有循环引用的问题。 （循环引用：对象内属性引用了另一个对象，另一个对象的属性又引用了当前对象） 现代浏览器使用标记-清除算法，根据“是否可获得”来判断是否回收：定期从根（即全局变量）开始向下寻找，能找到的保留，找不到的回收。 可以使用 Chrome devtools Performance 来检测内存变化。 闭包是内存泄露吗？ 不是，闭包数据是不能被垃圾回收机制回收。因为它是符合开发者的预期的，本身就是这么设计的，而内存泄露是非预期的。 内存泄露的场景： 全局变量、函数 全局事件 全局定时器 自定义事件 闭包 WeakMap、WeakSet 弱引用，不会影响垃圾回收。wangEditor 多次销毁创建 浏览器和 nodejs 事件循环的区别js 是单线程的，浏览器中 js 和 Dom 渲染线程互斥。 浏览器： 先执行主线程的...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/article/2023/threequestion/" title="关于三道手写题求解"><img class="cover" src="https://may-data.oss-cn-hangzhou.aliyuncs.com/myartilepic/5836a17eb9e7f5c4e2974b18f79717c0.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-03-20</div><div class="info-item-2">关于三道手写题求解</div></div><div class="info-2"><div class="info-item-1">前言去一家公司面试，给了三道手写题，当时有点蒙，三道写了一道，还觉得自己是对的，回来一看发现，其实每道题需要一点技巧，简单的竟然是第三道。 1. 封装一个方法，解决数组去重：12345678910var list = [ &#123; a: 1, b: 2 &#125;, &#123; b: 2, a: 1 &#125;, &#123; a: 1, b: 2, c: &#123; a: 1, b: 2 &#125; &#125;, &#123; b: 2, a: 1, c: &#123; b: 2, a: 1 &#125; &#125;,];var newlist = [ &#123; a: 1, b: 2 &#125;, &#123; a: 1, b: 2, c: &#123; a: 1, b: 2 &#125; &#125;,]; 乍一看，数组去重，里面嵌套的是对象，但是顺序不对。当时一想数组循环，再对象循环？不对。回来才想到，需要先排序对象属性，在转化为字符串判断属性不得了吗？ 同时还要对如果值是对象还得递归。 代码： 12345678910111213141...</div></div></div></a><a class="pagination-related" href="/article/202106/object/" title="复习ES6(七)：对象的扩展"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-06-02</div><div class="info-item-2">复习ES6(七)：对象的扩展</div></div><div class="info-2"><div class="info-item-1">属性的简洁表示S6 允许在大括号里面，直接写入变量和函数，作为对象的属性和方法。这样的书写更加简洁 123456const foo = &#x27;bar&#x27;;const baz = &#123;foo&#125;;baz // &#123;foo: &quot;bar&quot;&#125;// 等同于const baz = &#123;foo: foo&#125;; 12345678910111213const o = &#123; method() &#123; return &quot;Hello!&quot;; &#125;&#125;;// 等同于const o = &#123; method: function() &#123; return &quot;Hello!&quot;; &#125;&#125;; 简写的对象方法不能用作构造函数，会报错 属性名表达式12345// 方法一obj.foo = true;// 方法二obj[&#x27;a&#x27; + &#x27;bc&#x27;] = 123; 表达式还可以用于定义方法...</div></div></div></a><a class="pagination-related" href="/article/202105/number/" title="复习ES6(四)：数值的扩展"><img class="cover" src="https://z3.ax1x.com/2021/05/31/2mI0xI.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-05-30</div><div class="info-item-2">复习ES6(四)：数值的扩展</div></div><div class="info-2"><div class="info-item-1">二进制与八进制表示法ES6 提供了二进制和八进制数值的新的写法，分别用前缀 0b（或 0B）和 0o（或 0O）表示 120b111110111 === 503; // true0o767 === 503; // true Number.isFinite()&#x2F;Number.isNaN()Number.isFinite()用来检查一个数值是否为有限的（finite），即不是 Infinity. 如果参数类型不是数值，Number.isFinite 一律返回 false 123456Number.isFinite(15); // trueNumber.isFinite(0.8); // trueNumber.isFinite(Infinity); // falseNumber.isFinite(-Infinity); // falseNumber.isFinite(&#x27;foo&#x27;); // falseNumber.isFinite(&#x27;15&#x27;); // false Number.isNaN()用来检查一个值是否为 NaN 它们与传统的全...</div></div></div></a><a class="pagination-related" href="/article/2022/function/" title="js函数式编程"><img class="cover" src="https://gitlab.com/maya1900/pic/raw/main/img/6_7_43_3_202206060743022.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2022-06-05</div><div class="info-item-2">js函数式编程</div></div><div class="info-2"><div class="info-item-1">函数式编程是什么？函数式编程是一种编程范式，利用函数把运算过程封装起来，通过组合各种函数来得到结果。 编程范式：某种语言典型的编程风格或编程方式。常见的有：命令式编程、声明式编程、面向对象编程、函数式编程等。 为什么用函数式编程 减少代码重复，提高开发速度 接近自然语言，易于理解 代码解耦，方便管理 互不干扰，易于“并发编程” 函数是“一等公民”“一等公民”指的是函数和其他数据类型一样，处于平等地位。可以赋值给其他变量，也可以作为参数，传入另一个函数，或者作为函数的返回值。 纯函数相同的输入，一定产生相同的输出，并且在执行过程中，不产生副作用。 副作用：在执行函数时，除了产生返回值以外，还产生了其他附加的影响，比如修改参数或其他外部存储等。 slice 返回数组中指定的部分，是纯函数； splice 返回了新数组，但对原数组产生了影响，是不纯的函数 柯里化只传递函数一部分参数来调用它，让它返回一个函数去处理剩余的参数。 12345678910111213// 未柯里化var add1 = function (x, y, z) &#123; return x + y...</div></div></div></a><a class="pagination-related" href="/article/202106/bind/" title="bind与vue bind"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-06-21</div><div class="info-item-2">bind与vue bind</div></div><div class="info-2"><div class="info-item-1">vue bindvue的固定作用域：在methds里，vue使this指向始终指向了vue实例。 思路： 1.判断是否支持bind 2.兼容写法里传入函数fn和对象ctx 3.返回一个新函数，调用函数时使用call方法直接绑定函数作用域为ctx(为什么要返回一个新函数？bind不是立即执行的，需要调用才能执行) 12345678910111213141516171819202122// 兼容bind方法// 使用到了函数柯里化function polyfillBind(fn, ctx) &#123; // a 是 bind 指向里的第一个参数 // arguments 是bind指向里的参数集合 function boundFn(a) &#123; var l = arguments.length return l ? ( l &gt; 1 ? fn.apply(ctx, arguments) : fn.call(ctx, a) ) : fn.call(ctx) &#125; boundFn._length = fn....</div></div></div></a><a class="pagination-related" href="/article/202106/array/" title="复习ES6(六)：数组的扩展"><div class="cover" style="background:var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2021-06-01</div><div class="info-item-2">复习ES6(六)：数组的扩展</div></div><div class="info-2"><div class="info-item-1">扩展运算符扩展运算符（spread）是三个点（…）。它好比 rest 参数的逆运算，将一个数组转为用逗号分隔的参数序列 12console.log(...[1, 2, 3])// 1 2 3 该运算符主要用于函数调用 扩展运算符后面还可以放置表达式 如果扩展运算符后面是一个空数组，则不产生任何效果。 只有函数调用时，扩展运算符才可以放在圆括号中，否则会报错 替代函数的apply方法12345678// ES5 的写法Math.max.apply(null, [14, 3, 77])// ES6 的写法Math.max(...[14, 3, 77])// 等同于Math.max(14, 3, 77); 123456789// ES5的 写法var arr1 = [0, 1, 2];var arr2 = [3, 4, 5];Array.prototype.push.apply(arr1, arr2);// ES6 的写法let arr1 = [0, 1, 2];let arr2 = [3, 4, 5];arr1.push(...arr2); push可以多条值，使用…扩展运算符...</div></div></div></a></div></div><hr class="custom-hr"><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror='this.onerror=null,this.src="/img/friend_404.gif"' alt="avatar"></div><div class="author-info-name">马阳</div><div class="author-info-description">仰望星空的人，不应该被嘲笑。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">108</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">72</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maya1900"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=569760498&amp;website=www.oicqzone.com" target="_blank"><i class="fab fa-qq"></i></a><a class="social-icon" href="https://cdn.jsdelivr.net/gh/chen-xing/figure_bed_02/cdn/20210430003424827.jpg" target="_blank" title="微信"><i class="fab fa-weixin"></i></a><a class="social-icon" href="https://maya1900.github.io/atom.xml" target="_blank" title="rss"><i class="fas fa-rss"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">前端学习分享，欢迎喜欢。</div></div><div class="sticky_layout"></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2021 - 2026 By 马阳</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text"><svg style="width:1.5em;height:1.5em;vertical-align:middle" class="icon" aria-hidden="true"><use xlink:href="#icon-ICP"></use></svg><a style="vertical-align:middle" href="https://beian.miit.gov.cn" target="_blank" rel="external nofollow">陕ICP备2022000216号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"lang":"en","pageSize":10,"placeholder":"ヾﾉ≧∀≦)o来啊，快活啊!","guest_info":"nick,mail,link","recordIP":false,"requiredFields":"nick,mail","enableQQ":false}
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'TXwgJ2kfJsLT4klNTK3dEH5A-gzGzoHsz',
+      appKey: 'tnQ0O7BXtN5FrX5rj1fsJhnL',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine@1.5.3/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-heart.min.js" async mobile="false"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span> 数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"></div><hr><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>
