@@ -8,7 +8,10 @@
     "deploy": "hexo deploy",
     "server": "hexo server",
     "test": "hexo clean && hexo g && hexo s",
-    "latest": "hexo clean && hexo g && hexo d"
+    "latest": "hexo clean && hexo g && hexo d",
+    "new": "node tools/new-post.mjs",
+    "cover": "node tools/make-covers.mjs",
+    "rm": "node tools/delete-post.mjs"
   },
   "hexo": {
     "version": "8.1.2"
@@ -34,7 +37,9 @@
   },
   "main": "index.js",
   "devDependencies": {
-    "hexo-neat": "^1.0.9"
+    "hexo-neat": "^1.0.9",
+    "pinyin-pro": "^3.29.5",
+    "sharp": "^0.35.6"
   },
   "author": "",
   "license": "ISC",

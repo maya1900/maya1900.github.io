@@ -1,0 +1,23 @@
+{
+  "defaultCategory": "随笔",
+  "defaultTags": [],
+  "rules": [
+    { "match": ["vue"], "category": "vue", "tags": ["vue"] },
+    { "match": ["react"], "category": "react", "tags": ["react"] },
+    { "match": ["typescript", " ts ", "类型"], "category": "ts", "tags": ["typescript"] },
+    { "match": ["node", "koa", "express", "nestjs"], "category": "nodejs", "tags": ["nodejs"] },
+    { "match": ["javascript", "js ", "js基础", "原型", "闭包", "this"], "category": "js", "tags": ["javascript"] },
+    { "match": ["css", "sass", "less", "布局", "flex", "grid", "动画"], "category": "css", "tags": ["css"] },
+    { "match": ["hexo", "butterfly", "建站", "博客", "github pages", "图床"], "category": "博客", "tags": ["hexo", "博客"] },
+    { "match": ["win11", "windows", "重装", "系统", "激活"], "category": "系统", "tags": ["windows"] },
+    { "match": ["docker", "nginx", "服务器", "部署", "运维", "ssl", "k8s"], "category": "运维", "tags": ["运维"] },
+    { "match": ["跨域", "http", "https", "网络", "请求", "websocket", "cdn"], "category": "网络", "tags": ["网络"] },
+    { "match": ["mysql", "sql", "数据库", "mongodb", "redis"], "category": "后端", "tags": ["数据库"] },
+    { "match": ["算法", "排序", "数据结构", "递归", "leetcode"], "category": "算法", "tags": ["算法"] },
+    { "match": ["浏览器", "渲染", "重排", "重绘", "dom"], "category": "浏览器", "tags": ["浏览器"] },
+    { "match": ["git", "vscode", "npm", "pnpm", "webpack", "vite", "工具"], "category": "其他", "tags": ["工具"] },
+    { "match": ["英语", "english", "单词"], "category": "英语", "tags": ["英语"] },
+    { "match": ["测试", "jest", "vitest", "单测"], "category": "测试", "tags": ["测试"] },
+    { "match": ["报错", "排查", "踩坑", "bug"], "category": "其他", "tags": ["踩坑"] }
+  ]
+}
